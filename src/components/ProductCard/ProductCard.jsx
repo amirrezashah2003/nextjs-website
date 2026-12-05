@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 
@@ -31,17 +29,21 @@ export default function ProductCard({ product }) {
         </p>
       </div>
 
+
       {/* قیمت و دکمه */}
-      <div className="mt-auto pt-4 border-t border-gray-100 in-[.light]:border-gray-900 flex items-center justify-between">
+      <div className="mt-auto pt-4 border-t border-gray-100 in-[.dark]:border-gray-800 flex items-center justify-between">
         <span className="text-primary font-bold text-sm">
           {new Intl.NumberFormat("fa-IR").format(product.price)} <span className="text-[10px] text-gray-400">تومان</span>
         </span>
-        <Link href={`/product/${product.id}`}>
-          <button className="border text-primary hover:bg-primary hover:border-primary hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">
-            مشاهده
-          </button>
+        
+        <Link 
+          href={`/product/${product.id}`}
+          className="border border-primary text-primary hover:bg-primary hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+        >
+          مشاهده
         </Link>
       </div>
+
     </div>
   );
 }

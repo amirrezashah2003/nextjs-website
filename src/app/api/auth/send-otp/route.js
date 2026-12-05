@@ -12,7 +12,7 @@ export async function POST(request) {
       );
     }
 
-    const apiUrl = process.env.MELIPAYAMAK_OTP_URL || "xxxx"
+    const apiUrl = process.env.MELIPAYAMAK_OTP_URL || "xxxx "
 
     if (!apiUrl) {
       console.error('MELIPAYAMAK_OTP_URL is not configured in environment variables.');

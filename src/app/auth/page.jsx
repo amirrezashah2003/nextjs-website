@@ -127,7 +127,7 @@ function AuthContent() {
               disabled={loading}
               className="w-full rounded-xl bg-primary-hover p-3 font-semibold text-white transition hover:bg-primary disabled:opacity-50"
             >
-              {loading ? 'در حال ارسال...' : 'ارسال کد تایید'}
+              {loading ? 'در حال ارسال...' : 'ارسال کد تایید'} 
             </button>
           </form>
         ) : (

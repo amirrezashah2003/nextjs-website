@@ -1,9 +1,10 @@
-"use client"
-import { useParams, useSearchParams } from "next/navigation"
+// localhost:3000/[productCategory]/[productBrand]/[productModel]?page=1
+
 import { notFound } from "next/navigation" 
-import { useProductsByCategoryAndBrandAndModel } from "@/components/hooks/useProducts"
 import ProductCard from "@/components/ProductCard/ProductCard"
 import Pagination from "@/components/pagination/pagination"
+import { prisma } from "@/lib/prisma";
+
 
 const categoryMap = {
     laptop: "لپتاپ ها",
@@ -44,6 +45,7 @@ const ALLOWED_MODELS = ['rog', 'tuf', 'zenbook', 'legion', 'loq' , 'ideapad' , '
 const ALLOWED_BRANDS = ['asus', 'lenovo', 'apple', 'hp', 'msi' , 'samsung' , 'xiaomi' , 'sony' , 'microsoft'];
 const ALLOWED_CATEGORIES = ['laptop', 'mobile', 'tablet', 'console'];
 
+const LIMIT = 12
 
 
 
@@ -55,45 +57,63 @@ const ALLOWED_CATEGORIES = ['laptop', 'mobile', 'tablet', 'console'];
 
 
 
-export default function ProductBrand(){
-    const params = useParams()
-    const searchParams = useSearchParams()
+async function getProductsByCategoryAndBrnadAndModel(category , brand , model , pageNumber){
+    try{
+        const [products , totalProducts] = await Promise.all([
+            prisma.product.findMany({
+                where : {category : category , brand : brand , model : model},
+                skip : (pageNumber - 1) * LIMIT,
+                take : LIMIT,
+                orderBy : { id : "asc" }
+            }),
+            prisma.product.count({ where : {category : category , brand : brand , model : model} })
+        ])
+        const finalProducts = products.map( product => ({
+            ...product,
+            price : Number(product.price)
+        }))
+        return { products:finalProducts , totalPages:Math.ceil(totalProducts / LIMIT) }
+    }
+    catch(error) {
+        throw new Error("خطا در دریافت اطلاعات از سرور");
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+export default async function ProductBrand({ params , searchParams }){
+    const { productCategory , productBrand , productModel } = await params
+    const { page } = await searchParams
     
-    // خواندن شماره صفحه از URL (پیش‌فرض ۱)
-    const page = Number(searchParams.get("page")) || 1
-
-    const model = params.productModel
-    const brand = params.productBrand
-    const category = params.productName
     if (
-        (category && !ALLOWED_CATEGORIES.includes(category)) || 
-        (brand && !ALLOWED_BRANDS.includes(brand)) ||
-        (model && !ALLOWED_MODELS.includes(model))
+        (productCategory && !ALLOWED_CATEGORIES.includes(productCategory)) || 
+        (productBrand && !ALLOWED_BRANDS.includes(productBrand)) ||
+        (productModel && !ALLOWED_MODELS.includes(productModel))
     ) {
         notFound();
     }
-    
-    
-    
-    const modelName = modelMap[model] || ""
-    const brandName = brandMap[brand] || ""
-    const categoryName = categoryMap[category] || "محصولات"
-    // ارسال صفحه به هوک
-    const { data, isLoading, isError } = useProductsByCategoryAndBrandAndModel(category, brand, model, page)
-    
-    // استخراج امن محصولات و اطلاعات پجینیشن از خروجی آبجکت
-    const products = data?.products ?? []
-    const totalPages = data?.totalPages ?? 1
-
-    if (isLoading){
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-bg-primary">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-            </div>
-        );
+    const pageNumber = Number.parseInt(page || "1", 10);
+    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+        notFound();
     }
+
     
-    if (isError) return <div className="text-center py-10 text-red-500">خطا در دریافت اطلاعات!</div>;
+    
+    
+    const modelName = modelMap[productModel] || ""
+    const brandName = brandMap[productBrand] || ""
+    const categoryName = categoryMap[productCategory] || "محصولات"
+
+    const { products , totalPages } = await getProductsByCategoryAndBrnadAndModel(productCategory , productBrand , productModel , pageNumber)
+    
     
     return(
         <main className="container mx-auto px-4 py-8">  
@@ -113,7 +133,7 @@ export default function ProductBrand(){
                     </div>
 
                     {/* کامپوننت پجینیشن */}
-                    <Pagination totalPages={totalPages} currentPage={page} />
+                    <Pagination totalPages={totalPages} currentPage={pageNumber} />
                 </>
             )}
         </main>

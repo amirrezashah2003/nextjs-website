@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -13,26 +13,26 @@ model Product {
   brand    String
   model    String
   name     String
-  price    BigInt 
+  price    BigInt // دقت کن: موقع ارسال به فرانت، باید به String تبدیل شود
   info     String
   img      String
 
-  cartItems CartItem[]
+  cartItems  CartItem[]
   orderItems OrderItem[]
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  phone     String   @unique
-  name      String?  
-  email     String?  // جدید: برای پروفایل و فاکتور
-  nationalId String? // جدید: کد ملی برای خریدهای اینترنتی
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         Int      @id @default(autoincrement())
+  phone      String   @unique
+  name       String?
+  email      String?  @unique // اضافه کردن unique برای امنیت بیشتر
+  nationalId String?  @unique // اضافه کردن unique برای جلوگیری از ثبت تکراری
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   cart      Cart? 
-  orders    Order[]  // رابطه با سفارش‌ها
-  addresses Address[] // رابطه با آدرس‌های کاربر
+  orders    Order[] 
+  addresses Address[] 
 }
 
 model Otp {
@@ -43,7 +43,7 @@ model Otp {
   createdAt DateTime @default(now())
 }
 
-// ==================== مدل‌های سبد خرید ====================
+// ==================== سبد خرید ====================
 
 model Cart {
   id        Int        @id @default(autoincrement())
@@ -65,18 +65,18 @@ model CartItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([cartId, productId])
+  @@unique([cartId, productId]) // عالی است، جلوی تکرار یک محصول در یک سبد را می‌گیرد
 }
 
-// ==================== مدل‌های جدید پنل کاربری (سفارش‌ها و آدرس‌ها) ====================
+// ==================== سفارش‌ها و آدرس‌ها ====================
 
 model Order {
   id          Int         @id @default(autoincrement())
   userId      Int
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  totalPrice  BigInt      // مبلغ کل سفارش
-  status      String      @default("PENDING") // وضعیت: PENDING (در حال بررسی), PROCESSING (آماده‌سازی), DELIVERED (تحویل داده شده), CANCELLED (لغو شده)
-  addressText String      // آدرس متنی تحویل سفارش
+  totalPrice  BigInt      
+  status      String      @default("PENDING") 
+  addressText String      
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
@@ -90,18 +90,18 @@ model OrderItem {
   productId Int
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   quantity  Int
-  price     BigInt   // قیمت محصول در زمان ثبت سفارش
+  price     BigInt   
 }
 
 model Address {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title      String   @default("منزل") // مثلا منزل، محل کار
-  city       String   // شهر
-  street     String   // خیابان و پلاک
-  postalCode String?  // کد پستی
-  receiverName String? // نام گیرنده
-  receiverPhone String? // تلفن گیرنده
-  createdAt  DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String   @default("منزل") 
+  city         String   
+  street       String   
+  postalCode   String?  
+  receiverName String?  
+  receiverPhone String? 
+  createdAt    DateTime @default(now())
 }
