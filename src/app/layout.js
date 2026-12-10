@@ -24,9 +24,9 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col justify-between">
         <QueryProvider>
           <NextThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+            <Toaster position="top-center" reverseOrder={false} />
             <MainLayout>
              {children}
-             <Toaster position="top-center" reverseOrder={false} />
             </MainLayout>     
           </NextThemeProvider>
         </QueryProvider>

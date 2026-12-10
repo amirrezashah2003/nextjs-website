@@ -36,12 +36,12 @@ const skills = [
   },
   {
     title: "استایل و رابط کاربری",
-    desc: "Tailwind CSS v4، طراحی واکنش‌گرا و CSS Variables",
+    desc: "Tailwind CSS v4, Bootstrap طراحی واکنش‌گرا و CSS Variables",
     icon: <FaLayerGroup />,
   },
   {
     title: "پایگاه داده و بک‌اند",
-    desc: "Prisma ORM، SQLite، طراحی API و JWT Auth",
+    desc: "Postgresql, SQLite, MongoDB, Prisma،  طراحی API و JWT Auth",
     icon: <FaDatabase />,
   },
   {
@@ -59,7 +59,7 @@ const skills = [
 const projectFeatures = [
   {
     title: "مدیریت داده‌ها و پایگاه داده",
-    desc: "مهاجرت از JSON Server به SQLite با استفاده از Prisma ORM و اسکریپت‌های Seed سفارشی برای پایداری و سازمان‌دهی مدل‌های داده.",
+    desc: "مهاجرت از SQLite به PostgreSQL با استفاده از Prisma و اسکریپت‌های Seed سفارشی برای پایداری و سازمان‌دهی مدل‌های داده.",
   },
   {
     title: "احراز هویت امن (OTP و JWT)",
@@ -168,9 +168,6 @@ export default function AboutPage() {
         <section className="space-y-8 text-center sm:space-y-10">
           <div className={`space-y-5 rounded-[2rem] px-5 py-8 sm:px-10 sm:py-10 ${glassCard}`}>
             <AboutGallery />
-            <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary">
-              معرفی فنی و مسیر کاری
-            </span>
 
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
               معماری و روایت فنی{" "}
@@ -181,7 +178,7 @@ export default function AboutPage() {
 
             <p className={`mx-auto max-w-3xl text-base leading-8 sm:text-lg ${mutedText}`}>
               سلام، من <span className="font-bold text-primary">امیررضا</span>{" "}
-              هستم؛ توسعه‌دهنده فرانت‌اند و سازنده سامانه‌های وب مقیاس‌پذیر.
+              هستم؛ توسعه‌دهنده فول‌استک و سازنده سامانه‌های وب مقیاس‌پذیر.
               تمرکز من فقط بر اجرای طرح‌ها نیست؛ روی مهندسی یک محصول کامل است:
               مسیر کاربر، ساختار داده، سرعت نمایش، امنیت مسیرهای حساس و تجربه‌ای
               که در موبایل و دسکتاپ یکسان و روان بماند.
@@ -189,14 +186,18 @@ export default function AboutPage() {
 
             <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
               در این پروژه، یک فروشگاه اینترنتی واقعی را از صفر ساخته‌ام؛ از
-              معماری پایه و سیستم طراحی گرفته تا لایه داده، احراز هویت، سبد خرید
-              ترکیبی مهمان و کاربر و پنل مدیریت. این صفحه را طوری تنظیم کرده‌ام
-              که کارفرما یا تک‌لید بتواند در چند دقیقه تصویری روشن از توانایی
-              فنی و نگاهم به کیفیت پیدا کند.
+              معماری پایه و سیستم طراحی گرفته (UI/UX) تا لایه داده، احراز هویت، سبد خرید
+              ترکیبی مهمان و کاربر و پنل مدیریت. این وبسایت کامپوننت محور و کاملا اصولی پیاده سازی شده طوری که از کد های تکراری استفاده نشده و کار مدیریت را آسان میگرداند. <br />
+              این وبسایت از هردو تم تاریک و روشن پشتیبانی میکند، نحوه تعریف و استفاده از رنگ ها طوری منظم و مرتب مدیریت شده که با  چند کلیک ساده میتوان تم رنگی وبسایت را به راحتی عوض کرد. دیزاین وبسایت هم براساس الگو گرفتن از معماری افکت شیشه‌ای (Glassmorphism) ساخته شده.  <br />
+              کل معماری پروژه(front, back, database)  برپایه فریم‌ورک NextJS و دیتابیس Postgresql ساخته شده.
+            </p>
+            <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
+              <b>پکیج ها و کتابخانه های استفاده شده در پروژه : </b>
+              prisma, tailwindcss, tanstack-react-query, axios, react-hot-toast, react-icons, swiper
             </p>
 
             <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
-              برای مشاهده جزئیات ساختار پروژه و فناوری‌های استفاده‌شده، به{" "}
+              برای مشاهده جزئیات بیشتر پروژه، به{" "}
               <a
                 className="mx-1 inline-flex font-bold  hover:text-primary!"
                 href="https://github.com/amirrezashah2003/nextjs-website"
@@ -287,8 +288,7 @@ export default function AboutPage() {
 
           <p className={`text-sm leading-8 sm:text-base ${mutedText}`}>
             اگر به‌دنبال کسی هستید که فقط صفحات زیبا نسازد، بلکه مسئول معماری،
-            کیفیت و رفتار واقعی محصول باشد، این پروژه نشان می‌دهد که چگونه
-            کار می‌کنم:
+            کیفیت و رفتار واقعی محصول باشد، این پروژه گویای همه چیز است...
           </p>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -308,10 +308,7 @@ export default function AboutPage() {
           <p
             className={`border-t border-gray-200/70 pt-5 text-sm leading-8 ${mutedText} in-[.dark]:border-white/10`}
           >
-            این پروژه نشان می‌دهد که می‌توانم یک ایده را مستقل از مرحله‌ی طراحی
-            تا محصولی کامل پیش ببرم و در یک تیم نیز با همین نگاه کیفیت‌محور،
-            مشارکت مؤثر داشته باشم. آماده‌ام در یک گفت‌وگوی کوتاه یا بررسی کد،
-            جزئیات فنی هر بخش را دقیق توضیح دهم.
+           در صورتی که مایل به همکاری با بنده بودین راه های ارتباطی در فوتر وبسایت قرار گرفته🙂👇
           </p>
         </section>
       </div>

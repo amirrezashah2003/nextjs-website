@@ -57,13 +57,10 @@ export default function CartPage() {
 
   if (isUserLoading || isCartLoading) {
     return (
-      <div className="relative isolate min-h-screen flex items-center justify-center bg-bg-tertiary overflow-hidden">
-        {/* لکه‌های نوری پس‌زمینه */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute right-1/4 top-1/4 h-72 w-72 rounded-full bg-primary/10 blur-3xl in-[.dark]:bg-primary/15" />
-        </div>
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-      </div>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
+  <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+</div>
+
     );
   }
 

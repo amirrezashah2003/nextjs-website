@@ -61,10 +61,8 @@ export default function AddToCartSection({ product }) {
 
     return (
         <div className="space-y-4">
-            <Toaster position="top-center" reverseOrder={false} />
-
             {/* دکمه علاقه‌مندی شناور روی عکس یا اینجا */}
-            <div className="flex gap-4 items-center">
+            <div className="flex gap-2 sm:gap-4 items-center">
                 {/* کنترلر تعداد */}
                 <div className="flex items-center border border-gray-200 in-[.dark]:border-gray-700 rounded-xl overflow-hidden bg-gray-50 in-[.dark]:bg-gray-800">
                     <button 
@@ -86,12 +84,12 @@ export default function AddToCartSection({ product }) {
                 <button 
                     onClick={addToCartHandler}
                     disabled={isAdding}
-                    className="w-full flex-1 bg-primary hover:bg-primary-hover text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full flex-1 bg-primary hover:bg-primary-hover text-white font-bold h-[48px] sm:h-auto p-2  sm:py-4 sm:px-6 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                     {isAdding ? (
                         <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                     ) : (
-                        <FaShoppingCart className="text-lg" />
+                        <FaShoppingCart className="text-lg hidden sm:inline" />
                     )}
                     {isAdding ? "در حال افزودن..." : "افزودن به سبد خرید"}
                 </button>
