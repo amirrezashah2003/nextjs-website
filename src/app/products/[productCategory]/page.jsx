@@ -48,7 +48,7 @@ export default async function ProductCategory({ params , searchParams }) {
 
 
     return (
-        <main className="container mx-auto px-4 py-8">
+        <main className="container  px-4 py-8">
             <h1 className="text-2xl font-bold mb-8 text-gray-800 in-[.dark]:text-gray-200">فروشگاه ما</h1>
             <h2 className="mb-5 text-lg">{title}</h2>
             <Suspense fallback={<ProductCardSkeleton />}>

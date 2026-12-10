@@ -2,32 +2,32 @@
 
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { useRouter } from "next/navigation";
 import toast, { Toaster } from "react-hot-toast";
 import Link from "next/link";
-import { 
-  HiOutlineUser, 
-  HiOutlineShoppingBag, 
-  HiOutlineLocationMarker, 
-  HiOutlineLogout, 
-  HiOutlineCheckCircle, 
+import ProfilePageSkeleton from "@/components/ProfilePageSkeleton/ProfilePageSkeleton";
+import {
+  HiOutlineUser,
+  HiOutlineShoppingBag,
+  HiOutlineLocationMarker,
+  HiOutlineLogout,
+  HiOutlineCheckCircle,
   HiOutlineClock,
-  HiOutlineLogin 
+  HiOutlineLogin,
 } from "react-icons/hi";
 
 export default function ProfilePage() {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState("info");
   const [loading, setLoading] = useState(true);
   const [notLoggedIn, setNotLoggedIn] = useState(false);
   const [userData, setUserData] = useState(null);
 
-  // فرم ویرایش اطلاعات
-  const [formData, setFormData] = useState({ name: "", email: "", nationalId: "" });
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    nationalId: "",
+  });
   const [saving, setSaving] = useState(false);
 
-
- // فرم افزودن آدرس جدید
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [addressForm, setAddressForm] = useState({
     title: "منزل",
@@ -35,44 +35,59 @@ export default function ProfilePage() {
     street: "",
     postalCode: "",
     receiverName: "",
-    receiverPhone: ""
+    receiverPhone: "",
   });
   const [addingAddress, setAddingAddress] = useState(false);
 
+  const glassCard =
+    "rounded-3xl border border-white/70 bg-white/65 shadow-[0_20px_70px_-35px_rgba(15,23,42,0.28)] backdrop-blur-2xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-900/60 in-[.dark]:shadow-black/30";
 
+  const inputClass =
+    "w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-neutral-900 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/40 in-[.dark]:text-neutral-100 in-[.dark]:placeholder:text-neutral-500";
 
-  // دریافت اطلاعات کاربر
+  const secondaryText = "text-neutral-600 in-[.dark]:text-neutral-400";
+
+  const decorativeBackground = (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl in-[.dark]:bg-sky-500/10" />
+      <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-indigo-300/25 blur-3xl in-[.dark]:bg-indigo-500/10" />
+      <div className="absolute left-1/3 top-1/3 h-64 w-64 rounded-full bg-violet-200/20 blur-3xl in-[.dark]:bg-violet-500/10" />
+    </div>
+  );
+
   const fetchProfile = async () => {
     try {
-      const res = await axios.get("/api/profile", { 
+      const res = await axios.get("/api/profile", {
         withCredentials: true,
         headers: {
           "Cache-Control": "no-cache",
-          "Pragma": "no-cache"
-        }
+          Pragma: "no-cache",
+        },
       });
-      
-      // بررسی دقیق ساختار پاسخ API
+
       if (res.data && (res.data.success || res.data.user)) {
         const userObj = res.data.user || res.data;
+
         setUserData(userObj);
         setFormData({
           name: userObj.name || "",
           email: userObj.email || "",
-          nationalId: userObj.nationalId || ""
+          nationalId: userObj.nationalId || "",
         });
         setNotLoggedIn(false);
       } else {
         setNotLoggedIn(true);
       }
     } catch (err) {
-      // اگر خطای احراز هویت بود یا پاسخ 401/403 دریافت شد
       if (err.response?.status === 401 || err.response?.status === 403) {
         setNotLoggedIn(true);
       } else {
-        // برای خطاهای دیگر، اگر قبلاً توکن یا لاگین داشتیم، خیلی سریع نگوییم لاگین نیست
-        // مگر اینکه سرور رسماً بگوید احراز هویت ناموفق است.
-        toast.error(err.response?.data?.message || "خطا در دریافت اطلاعات پروفایل");
+        toast.error(
+          err.response?.data?.message || "خطا در دریافت اطلاعات پروفایل"
+        );
       }
     } finally {
       setLoading(false);
@@ -83,12 +98,15 @@ export default function ProfilePage() {
     fetchProfile();
   }, []);
 
-  // ذخیره تغییرات پروفایل
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     setSaving(true);
+
     try {
-      const res = await axios.put("/api/profile", formData, { withCredentials: true });
+      const res = await axios.put("/api/profile", formData, {
+        withCredentials: true,
+      });
+
       if (res.data.success) {
         toast.success("اطلاعات با موفقیت ذخیره شد");
         fetchProfile();
@@ -100,19 +118,27 @@ export default function ProfilePage() {
     }
   };
 
-
-
-    // تابع ارسال فرم آدرس را اضافه کنید
-      const handleAddAddress = async (e) => {
+  const handleAddAddress = async (e) => {
     e.preventDefault();
     setAddingAddress(true);
+
     try {
-      const res = await axios.post("/api/addresses", addressForm, { withCredentials: true });
+      const res = await axios.post("/api/addresses", addressForm, {
+        withCredentials: true,
+      });
+
       if (res.data.success) {
         toast.success("آدرس جدید با موفقیت ثبت شد");
         setShowAddressModal(false);
-        setAddressForm({ title: "منزل", city: "", street: "", postalCode: "", receiverName: "", receiverPhone: "" });
-        fetchProfile(); // رفرش اطلاعات پروفایل
+        setAddressForm({
+          title: "منزل",
+          city: "",
+          street: "",
+          postalCode: "",
+          receiverName: "",
+          receiverPhone: "",
+        });
+        fetchProfile();
       }
     } catch (err) {
       toast.error(err.response?.data?.error || "خطا در ثبت آدرس");
@@ -121,47 +147,60 @@ export default function ProfilePage() {
     }
   };
 
-
-    
-
-  // خروج از حساب
   const handleLogout = async () => {
     try {
-      await axios.post("/api/auth/logout", {}, { withCredentials: true });
-      toast.success("از حساب خارج شدید");
+      await axios.post(
+        "/api/auth/logout",
+        {},
+        { withCredentials: true }
+      );
 
+      toast.success("از حساب خارج شدید");
       window.dispatchEvent(new Event("auth_state_changed"));
       window.location.href = "/";
-
     } catch (err) {
       window.location.href = "/";
     }
   };
 
+  const tabButtonClass = (isActive) =>
+    `flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-right font-medium transition duration-200 ${
+      isActive
+        ? "border-primary/30 bg-primary text-white shadow-lg shadow-primary/20"
+        : "border-white/60 bg-white/45 text-neutral-700 hover:-translate-y-0.5 hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
+    }`;
+
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white in-[.dark]:bg-neutral-950 text-neutral-900 in-[.dark]:text-neutral-100 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-      </div>
-    );
+    <ProfilePageSkeleton />
   }
 
-  // اگر کاربر لاگین نکرده باشد
   if (notLoggedIn) {
     return (
-      <div className="min-h-screen bg-white in-[.dark]:bg-neutral-950 text-neutral-900 in-[.dark]:text-neutral-100 flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-neutral-50 in-[.dark]:bg-neutral-900 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-2xl p-8 text-center shadow-2xl">
-          <div className="w-16 h-16 bg-primary/10 border border-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-primary text-3xl">
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
+        <Toaster position="top-center" />
+        {decorativeBackground}
+
+        <div
+          className={`${glassCard} relative w-full max-w-md p-8 text-center sm:p-10`}
+        >
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl border border-primary/20 bg-primary/10 text-4xl text-primary shadow-inner">
             <HiOutlineUser />
           </div>
-          <h2 className="text-xl font-bold mb-3">حساب کاربری</h2>
-          <p className="text-neutral-600 in-[.dark]:text-neutral-400 text-sm mb-8 leading-relaxed">
+
+          <p className="mb-2 text-sm font-semibold text-primary">
+            حساب کاربری
+          </p>
+          <h2 className="mb-3 text-2xl font-black">
+            به حساب خود وارد شوید
+          </h2>
+          <p className={`mb-8 text-sm leading-7 ${secondaryText}`}>
             برای مشاهده پنل کاربری خود لطفا وارد شوید
           </p>
+
           <Link
-            href={`/auth?callback=${encodeURIComponent('/profile')}`}
-            className="flex items-center justify-center gap-2 w-full py-3 bg-primary-hover hover:bg-primary text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/20"
-            >
+            href={`/auth?callback=${encodeURIComponent("/profile")}`}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 font-bold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-hover active:scale-[0.98]"
+          >
             <HiOutlineLogin className="text-xl" />
             ورود به حساب کاربری
           </Link>
@@ -171,121 +210,165 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white in-[.dark]:bg-neutral-950 text-neutral-900 in-[.dark]:text-neutral-100 py-10 px-4 sm:px-6 lg:px-8 transition-colors">
-      <Toaster position="top-center" />
-      
-      <div className="max-w-6xl mx-auto">
-        {/* هدر بالای پنل */}
-        <div className="bg-neutral-50 in-[.dark]:bg-neutral-900 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-2xl font-bold">
-              {userData?.name ? userData.name[0].toUpperCase() : <HiOutlineUser />}
+    <div className="relative min-h-screen overflow-hidden px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          className:
+            "!rounded-2xl !border !border-white/60 !bg-white/85 !text-neutral-800 !shadow-xl !backdrop-blur-xl in-[.dark]:!border-white/10 in-[.dark]:!bg-neutral-900/90 in-[.dark]:!text-neutral-100",
+          duration: 3500,
+        }}
+      />
+
+      {decorativeBackground}
+
+      <main className="relative mx-auto max-w-6xl">
+        <header
+          className={`${glassCard} mb-7 flex flex-col items-center justify-between gap-5 p-5 sm:flex-row sm:p-7`}
+        >
+          <div className="flex w-full items-center gap-4 sm:w-auto">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 to-sky-400/10 text-2xl font-bold text-primary shadow-inner">
+              {userData?.name ? (
+                userData.name[0].toUpperCase()
+              ) : (
+                <HiOutlineUser />
+              )}
             </div>
-            <div>
-              <h1 className="text-xl font-bold">{userData?.name || "کاربر گرامی"}</h1>
-              <p className="text-sm text-neutral-500 in-[.dark]:text-neutral-400 mt-1" dir="ltr">{userData?.phone}</p>
+
+            <div className="min-w-0">
+              <p className="mb-1 text-xs font-semibold text-primary">
+                پنل کاربری
+              </p>
+              <h1 className="truncate text-xl font-black sm:text-2xl">
+                {userData?.name || "کاربر گرامی"}
+              </h1>
+              <p className={`mt-1 text-sm ${secondaryText}`} dir="ltr">
+                {userData?.phone}
+              </p>
             </div>
           </div>
+
           <button
-            onClick={() => {handleLogout();}}
-            className="flex items-center gap-2 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-600 in-[.dark]:text-red-400 border border-red-500/20 rounded-xl transition-all text-sm font-medium"
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-500/10 in-[.dark]:text-red-400 sm:w-auto"
           >
             <HiOutlineLogout className="text-lg" />
             خروج از حساب
           </button>
-        </div>
+        </header>
 
-        {/* بدنه اصلی داشبورد */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          
-          {/* سایدبار تب‌ها */}
-          <div className="lg:col-span-1 space-y-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-7">
+          <nav
+            className={`${glassCard} h-fit space-y-2 p-3`}
+            aria-label="تب‌های حساب کاربری"
+          >
             <button
+              type="button"
               onClick={() => setActiveTab("info")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${
-                activeTab === "info" 
-                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                  : "bg-neutral-50 in-[.dark]:bg-neutral-900/50 hover:bg-neutral-100 in-[.dark]:hover:bg-neutral-900 text-neutral-700 in-[.dark]:text-neutral-300 border border-neutral-200 in-[.dark]:border-neutral-800/60"
-              }`}
+              className={tabButtonClass(activeTab === "info")}
             >
               <HiOutlineUser className="text-xl" />
               اطلاعات حساب
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab("orders")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${
-                activeTab === "orders" 
-                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                  : "bg-neutral-50 in-[.dark]:bg-neutral-900/50 hover:bg-neutral-100 in-[.dark]:hover:bg-neutral-900 text-neutral-700 in-[.dark]:text-neutral-300 border border-neutral-200 in-[.dark]:border-neutral-800/60"
-              }`}
+              className={tabButtonClass(activeTab === "orders")}
             >
               <HiOutlineShoppingBag className="text-xl" />
-              سفارش‌های من ({userData?.orders?.length || 0})
+              <span>
+                سفارش‌های من ({userData?.orders?.length || 0})
+              </span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab("addresses")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${
-                activeTab === "addresses" 
-                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                  : "bg-neutral-50 in-[.dark]:bg-neutral-900/50 hover:bg-neutral-100 in-[.dark]:hover:bg-neutral-900 text-neutral-700 in-[.dark]:text-neutral-300 border border-neutral-200 in-[.dark]:border-neutral-800/60"
-              }`}
+              className={tabButtonClass(activeTab === "addresses")}
             >
               <HiOutlineLocationMarker className="text-xl" />
-              آدرس‌های ثبت‌شده ({userData?.addresses?.length || 0})
+              <span>
+                آدرس‌های ثبت‌شده ({userData?.addresses?.length || 0})
+              </span>
             </button>
-          </div>
+          </nav>
 
-          {/* محتوای داینامیک تب‌ها */}
-          <div className="lg:col-span-3 bg-neutral-50 in-[.dark]:bg-neutral-900 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-2xl p-6 shadow-xl">
-            
-            {/* تب اول: اطلاعات حساب */}
+          <section className={`${glassCard} min-w-0 p-5 sm:p-7 lg:col-span-3`}>
             {activeTab === "info" && (
               <div>
-                <h2 className="text-lg font-bold mb-6 pb-4 border-b border-neutral-200 in-[.dark]:border-neutral-800">ویرایش اطلاعات حساب</h2>
-                <form onSubmit={handleUpdateProfile} className="space-y-4 max-w-xl">
+                <div className="mb-6 border-b border-neutral-200/70 pb-5 in-[.dark]:border-white/10">
+                  <p className="mb-1 text-xs font-semibold text-primary">
+                    مشخصات شخصی
+                  </p>
+                  <h2 className="text-xl font-black">
+                    ویرایش اطلاعات حساب
+                  </h2>
+                </div>
+
+                <form
+                  onSubmit={handleUpdateProfile}
+                  className="max-w-xl space-y-5"
+                >
                   <div>
-                    <label className="block text-sm text-neutral-600 in-[.dark]:text-neutral-400 mb-2">نام و نام خانوادگی</label>
+                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                      نام و نام خانوادگی
+                    </label>
                     <input
                       type="text"
                       value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-white in-[.dark]:bg-neutral-950 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-xl px-4 py-3 text-neutral-900 in-[.dark]:text-neutral-100 focus:outline-none focus:border-primary transition-all"
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm text-neutral-600 in-[.dark]:text-neutral-400 mb-2">ایمیل (اختیاری)</label>
+                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                      ایمیل (اختیاری)
+                    </label>
                     <input
                       type="email"
                       value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
                       placeholder="example@gmail.com"
-                      className="w-full bg-white in-[.dark]:bg-neutral-950 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-xl px-4 py-3 text-neutral-900 in-[.dark]:text-neutral-100 focus:outline-none focus:border-primary transition-all"
+                      className={inputClass}
                       dir="ltr"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm text-neutral-600 in-[.dark]:text-neutral-400 mb-2">کد ملی</label>
+                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                      کد ملی
+                    </label>
                     <input
                       type="text"
                       value={formData.nationalId}
-                      onChange={(e) => setFormData({ ...formData, nationalId: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          nationalId: e.target.value,
+                        })
+                      }
                       placeholder="۰۰۱۰۲۳۴۵۶۷"
-                      className="w-full bg-white in-[.dark]:bg-neutral-950 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-xl px-4 py-3 text-neutral-900 in-[.dark]:text-neutral-100 focus:outline-none focus:border-primary transition-all"
+                      className={inputClass}
                       dir="ltr"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm text-neutral-600 in-[.dark]:text-neutral-400 mb-2">شماره موبایل (غیرقابل تغییر)</label>
+                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                      شماره موبایل (غیرقابل تغییر)
+                    </label>
                     <input
                       type="text"
                       disabled
                       value={userData?.phone || ""}
-                      className="w-full bg-neutral-100 in-[.dark]:bg-neutral-950/50 border border-neutral-200 in-[.dark]:border-neutral-800/50 rounded-xl px-4 py-3 text-neutral-400 in-[.dark]:text-neutral-500 cursor-not-allowed"
+                      className="w-full cursor-not-allowed rounded-xl border border-neutral-200/70 bg-neutral-100/60 px-4 py-3 text-neutral-500 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.03] in-[.dark]:text-neutral-500"
                       dir="ltr"
                     />
                   </div>
@@ -293,7 +376,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="w-full py-3 bg-primary-hover hover:bg-primary text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/20 disabled:opacity-50 mt-4"
+                    className="w-full rounded-xl bg-primary px-5 py-3.5 font-bold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-52"
                   >
                     {saving ? "در حال ذخیره..." : "ذخیره تغییرات"}
                   </button>
@@ -301,136 +384,238 @@ export default function ProfilePage() {
               </div>
             )}
 
-            {/* تب دوم: سفارش‌ها */}
             {activeTab === "orders" && (
               <div>
-                <h2 className="text-lg font-bold mb-6 pb-4 border-b border-neutral-200 in-[.dark]:border-neutral-800">تاریخچه سفارش‌ها</h2>
-                {userData?.orders?.length === 0 ? (
-                  <div className="text-center py-12 text-neutral-400 in-[.dark]:text-neutral-500">
-                    <HiOutlineShoppingBag className="text-5xl mx-auto mb-3 opacity-40" />
+                <div className="mb-6 border-b border-neutral-200/70 pb-5 in-[.dark]:border-white/10">
+                  <p className="mb-1 text-xs font-semibold text-primary">
+                    خریدهای شما
+                  </p>
+                  <h2 className="text-xl font-black">تاریخچه سفارش‌ها</h2>
+                </div>
+
+                {(userData?.orders?.length ?? 0) === 0 ? (
+                  <div
+                    className={`rounded-2xl border border-dashed border-neutral-300/70 py-14 text-center in-[.dark]:border-white/10 ${secondaryText}`}
+                  >
+                    <HiOutlineShoppingBag className="mx-auto mb-3 text-5xl opacity-40" />
                     <p>هنوز سفارشی ثبت نکرده‌اید.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {userData?.orders?.map((order) => (
-                      <div key={order.id} className="bg-white in-[.dark]:bg-neutral-950 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-xl p-5">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-100 in-[.dark]:border-neutral-800/80 text-sm">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-primary">سفارش #{order.id}</span>
-                            <span className="text-neutral-300 in-[.dark]:text-neutral-600">|</span>
-                            <span className="text-neutral-500 in-[.dark]:text-neutral-400">
-                              {new Date(order.createdAt).toLocaleDateString("fa-IR")}
+                      <article
+                        key={order.id}
+                        className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-sm in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.035]"
+                      >
+                        <div className="flex flex-col justify-between gap-3 border-b border-neutral-200/70 pb-4 text-sm in-[.dark]:border-white/10 sm:flex-row sm:items-center">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="font-bold text-primary">
+                              سفارش #{order.id}
+                            </span>
+                            <span className="text-neutral-300 in-[.dark]:text-neutral-600">
+                              |
+                            </span>
+                            <span className={secondaryText}>
+                              {new Date(order.createdAt).toLocaleDateString(
+                                "fa-IR"
+                              )}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            {order.status === "DELIVERED" ? (
-                              <span className="flex items-center gap-1 text-primary bg-primary/10 px-3 py-1 rounded-full text-xs">
-                                <HiOutlineCheckCircle /> تحویل داده شده
-                              </span>
-                            ) : (
-                              <span className="flex items-center gap-1 text-amber-600 in-[.dark]:text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full text-xs">
-                                <HiOutlineClock /> در حال پردازش
-                              </span>
-                            )}
-                          </div>
+
+                          {order.status === "DELIVERED" ? (
+                            <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs text-primary">
+                              <HiOutlineCheckCircle />
+                              تحویل داده شده
+                            </span>
+                          ) : (
+                            <span className="inline-flex w-fit items-center gap-1 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 in-[.dark]:text-amber-400">
+                              <HiOutlineClock />
+                              در حال پردازش
+                            </span>
+                          )}
                         </div>
-                        <div className="pt-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                          <div className="text-sm text-neutral-700 in-[.dark]:text-neutral-300">
-                            <p><span className="text-neutral-400 in-[.dark]:text-neutral-500">آدرس تحویل:</span> {order.addressText}</p>
-                          </div>
-                          <div className="text-left font-bold text-primary">
+
+                        <div className="flex flex-col justify-between gap-4 pt-4 sm:flex-row sm:items-center">
+                          <p className="text-sm leading-7 text-neutral-700 in-[.dark]:text-neutral-300">
+                            <span className="text-neutral-400 in-[.dark]:text-neutral-500">
+                              آدرس تحویل:{" "}
+                            </span>
+                            {order.addressText}
+                          </p>
+
+                          <p className="shrink-0 font-bold text-primary">
                             {Number(order.totalPrice).toLocaleString()} تومان
-                          </div>
+                          </p>
                         </div>
-                      </div>
+                      </article>
                     ))}
                   </div>
                 )}
               </div>
             )}
 
-            {/* تب سوم: آدرس‌ها */}
             {activeTab === "addresses" && (
               <div>
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-neutral-200 in-[.dark]:border-neutral-800">
-                  <h2 className="text-lg font-bold">آدرس‌های ثبت‌شده</h2>
+                <div className="mb-6 flex flex-col justify-between gap-4 border-b border-neutral-200/70 pb-5 in-[.dark]:border-white/10 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="mb-1 text-xs font-semibold text-primary">
+                      محل‌های دریافت سفارش
+                    </p>
+                    <h2 className="text-xl font-black">آدرس‌های ثبت‌شده</h2>
+                  </div>
+
                   <button
+                    type="button"
                     onClick={() => setShowAddressModal(true)}
-                    className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-hover transition-all shadow-md shadow-primary/20"
+                    className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover"
                   >
                     + افزودن آدرس جدید
                   </button>
                 </div>
 
-                {/* فرم مودال افزودن آدرس */}
                 {showAddressModal && (
-                  <div className="mb-8 p-5 bg-white in-[.dark]:bg-neutral-950 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-xl space-y-4 shadow-lg">
-                    <h3 className="font-bold text-sm text-primary">افزودن آدرس جدید</h3>
-                    <form onSubmit={handleAddAddress} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="mb-7 rounded-2xl border border-primary/15 bg-white/50 p-5 shadow-inner in-[.dark]:border-primary/20 in-[.dark]:bg-neutral-950/30 sm:p-6">
+                    <div className="mb-5 flex items-center justify-between gap-3">
+                      <h3 className="font-bold text-primary">
+                        افزودن آدرس جدید
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddressModal(false)}
+                        className={`text-sm transition hover:text-primary ${secondaryText}`}
+                      >
+                        بستن
+                      </button>
+                    </div>
+
+                    <form
+                      onSubmit={handleAddAddress}
+                      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                    >
                       <div>
-                        <label className="block text-xs text-neutral-500 mb-1">عنوان آدرس (مثلا منزل، محل کار)</label>
+                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                          عنوان آدرس (مثلا منزل، محل کار)
+                        </label>
                         <input
                           type="text"
                           value={addressForm.title}
-                          onChange={(e) => setAddressForm({ ...addressForm, title: e.target.value })}
-                          className="w-full bg-neutral-50 in-[.dark]:bg-neutral-900  border border-neutral-200 in-[.dark]:border-neutral-800 focus:outline-none focus:border-primary rounded-lg px-3 py-2 text-sm"
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              title: e.target.value,
+                            })
+                          }
+                          className={inputClass}
                           required
                         />
                       </div>
+
                       <div>
-                        <label className="block text-xs text-neutral-500 mb-1">شهر</label>
+                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                          شهر
+                        </label>
                         <input
                           type="text"
                           value={addressForm.city}
-                          onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              city: e.target.value,
+                            })
+                          }
                           placeholder="مثلا تهران"
-                          className="w-full bg-neutral-50 in-[.dark]:bg-neutral-900 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-lg focus:outline-none focus:border-primary px-3 py-2 text-sm"
+                          className={inputClass}
                           required
                         />
                       </div>
+
                       <div className="sm:col-span-2">
-                        <label className="block text-xs text-neutral-500 mb-1">آدرس دقیق (خیابان، پلاک، واحد)</label>
+                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                          آدرس دقیق (خیابان، پلاک، واحد)
+                        </label>
                         <textarea
                           value={addressForm.street}
-                          onChange={(e) => setAddressForm({ ...addressForm, street: e.target.value })}
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              street: e.target.value,
+                            })
+                          }
                           placeholder="مثلا خیابان ولیعصر، کوچه فلان، پلاک ۱۰"
-                          className="w-full bg-neutral-50 in-[.dark]:bg-neutral-900 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-lg focus:outline-none focus:border-primary px-3 py-2 text-sm"
-                          rows="2"
+                          className={`${inputClass} resize-y`}
+                          rows={3}
                           required
-                        ></textarea>
+                        />
                       </div>
+
                       <div>
-                        <label className="block text-xs text-neutral-500 mb-1">کد پستی (اختیاری)</label>
+                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                          کد پستی (اختیاری)
+                        </label>
                         <input
                           type="text"
                           value={addressForm.postalCode}
-                          onChange={(e) => setAddressForm({ ...addressForm, postalCode: e.target.value })}
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              postalCode: e.target.value,
+                            })
+                          }
                           placeholder="10 رقمی"
-                          className="w-full bg-neutral-50 in-[.dark]:bg-neutral-900 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-lg focus:outline-none focus:border-primary px-3 py-2 text-sm"
+                          className={inputClass}
                           dir="ltr"
                         />
                       </div>
+
                       <div>
-                        <label className="block text-xs text-neutral-500 mb-1">نام گیرنده (اختیاری)</label>
+                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                          نام گیرنده (اختیاری)
+                        </label>
                         <input
                           type="text"
                           value={addressForm.receiverName}
-                          onChange={(e) => setAddressForm({ ...addressForm, receiverName: e.target.value })}
-                          className="w-full bg-neutral-50 in-[.dark]:bg-neutral-900 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-lg focus:outline-none focus:border-primary px-3 py-2 text-sm"
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              receiverName: e.target.value,
+                            })
+                          }
+                          className={inputClass}
                         />
                       </div>
-                      <div className="sm:col-span-2 flex justify-end gap-2 pt-2">
+
+                      <div>
+                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                          شماره تماس گیرنده
+                        </label>
+                        <input
+                          type="tel"
+                          value={addressForm.receiverPhone}
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              receiverPhone: e.target.value,
+                            })
+                          }
+                          placeholder="09xxxxxxxxx"
+                          className={inputClass}
+                          dir="ltr"
+                        />
+                      </div>
+
+                      <div className="flex flex-col-reverse gap-2 pt-2 sm:col-span-2 sm:flex-row sm:justify-end">
                         <button
                           type="button"
                           onClick={() => setShowAddressModal(false)}
-                          className="px-4 py-2 bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-sm rounded-lg"
+                          className="rounded-xl border border-neutral-200/80 bg-white/50 px-4 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
                         >
                           انصراف
                         </button>
+
                         <button
                           type="submit"
                           disabled={addingAddress}
-                          className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-50"
+                          className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {addingAddress ? "در حال ثبت..." : "ذخیره آدرس"}
                         </button>
@@ -439,34 +624,53 @@ export default function ProfilePage() {
                   </div>
                 )}
 
-                {/* لیست آدرس‌ها */}
-                {userData?.addresses?.length === 0 ? (
-                  <div className="text-center py-12 text-neutral-400 in-[.dark]:text-neutral-500">
-                    <HiOutlineLocationMarker className="text-5xl mx-auto mb-3 opacity-40" />
+                {(userData?.addresses?.length ?? 0) === 0 ? (
+                  <div
+                    className={`rounded-2xl border border-dashed border-neutral-300/70 py-14 text-center in-[.dark]:border-white/10 ${secondaryText}`}
+                  >
+                    <HiOutlineLocationMarker className="mx-auto mb-3 text-5xl opacity-40" />
                     <p>آدرسی ثبت نکرده‌اید.</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {userData?.addresses?.map((addr) => (
-                      <div key={addr.id} className="bg-white in-[.dark]:bg-neutral-950 border border-neutral-200 in-[.dark]:border-neutral-800 rounded-xl p-5 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-primary text-sm">{addr.title}</span>
-                          <span className="text-xs text-neutral-400 in-[.dark]:text-neutral-500">{addr.city}</span>
+                      <article
+                        key={addr.id}
+                        className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.035]"
+                      >
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                          <span className="text-sm font-bold text-primary">
+                            {addr.title}
+                          </span>
+                          <span className={`text-xs ${secondaryText}`}>
+                            {addr.city}
+                          </span>
                         </div>
-                        <p className="text-sm text-neutral-700 in-[.dark]:text-neutral-300">{addr.street}</p>
-                        {addr.postalCode && <p className="text-xs text-neutral-400 in-[.dark]:text-neutral-500">کد پستی: {addr.postalCode}</p>}
-                        {addr.receiverName && <p className="text-xs text-neutral-400 in-[.dark]:text-neutral-500">گیرنده: {addr.receiverName}</p>}
-                      </div>
+
+                        <p className="text-sm leading-7 text-neutral-700 in-[.dark]:text-neutral-300">
+                          {addr.street}
+                        </p>
+
+                        {addr.postalCode && (
+                          <p className={`mt-3 text-xs ${secondaryText}`}>
+                            کد پستی: {addr.postalCode}
+                          </p>
+                        )}
+
+                        {addr.receiverName && (
+                          <p className={`mt-2 text-xs ${secondaryText}`}>
+                            گیرنده: {addr.receiverName}
+                          </p>
+                        )}
+                      </article>
                     ))}
                   </div>
                 )}
               </div>
             )}
-
-          </div>
-
+          </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

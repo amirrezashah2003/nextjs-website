@@ -1,60 +1,67 @@
 @import "tailwindcss";
+:root {
+  /* Dark theme */
+  --color-bg-primary: #0d0b14;
+  --color-bg-secondary: #171321;
+  --color-bg-tertiary: #020202;
 
-:root{
-  --color-bg-primary: #0d0b12;
-  --color-bg-secondary: #17131f;
-  --color-bg-tertiary: black;
-  
-  --color-text: #f4f0f8;
-  --color-text-hover: white;
-  --color-text-primary: #ba00d2da;
-  --color-text-primary-hover: #e101ff;
-  
-  --color-primary: #ba00d2da;
-  --color-primary-hover: #e101ff;
-  
-  --color-secondary: #a8a0b5;
-  
-  --shadow-primary: 0 8px 30px rgba(139, 92, 246, 0.18);
+  --color-text: #f5f1fa;
+  --color-text-hover: #ffffff;
+  --color-text-primary: #c4b5fd;
+  --color-text-primary-hover: #ddd6fe;
+
+  --color-primary: #8a4eea;
+  --color-primary-hover: #7858fb;
+
+  --color-secondary: #a268ff;
+
+  --shadow-primary: 0 8px 30px rgba(167, 139, 250, 0.2);
   --shadow-secondary: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
+
 .light {
-  --color-bg-primary: #f8f7fa;
-  --color-bg-secondary: #efedf3;
-  --color-bg-tertiary: white;
+  /* Light theme */
+  --color-bg-primary: #f8f7fc;
+  --color-bg-secondary: #efedf6;
+  --color-bg-tertiary: #ffffff;
 
-  --color-text: #1c1822;
-  --color-text-hover: black;
-  
-  --color-primary: #ba00d2da;
-  --color-primary-hover: #e101ff;
-  
-  --color-secondary: #6b6475;
+  --color-text: #211a2b;
+  --color-text-hover: #100c17;
+  --color-text-primary: #6d28d9;
+  --color-text-primary-hover: #5b21b6;
 
-  --shadow-primary: 0 8px 30px rgba(139, 92, 246, 0.14);
+  --color-primary: #7c3aed;
+  --color-primary-hover: #6d28d9;
+
+  --color-secondary: #6f687b;
+
+  --shadow-primary: 0 8px 30px rgba(124, 58, 237, 0.16);
   --shadow-secondary: 0 8px 30px rgba(28, 24, 34, 0.08);
 }
-@theme{
-  /* تغییر دادن بریک پوینت های پیش فرض تیلویند */
+
+@theme {
+  /* Breakpoints */
   --breakpoint-sm: 576px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 992px;
   --breakpoint-xl: 1200px;
   --breakpoint-2xl: 1400px;
 
-  /* تعریف کردن رنگ ها در تیلویند */
+  /* Colors */
   --color-bg-primary: var(--color-bg-primary);
   --color-bg-secondary: var(--color-bg-secondary);
   --color-bg-tertiary: var(--color-bg-tertiary);
-  
+
   --color-text: var(--color-text);
   --color-text-hover: var(--color-text-hover);
-  
+  --color-text-primary: var(--color-text-primary);
+  --color-text-primary-hover: var(--color-text-primary-hover);
+
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);
-  
   --color-secondary: var(--color-secondary);
-  
+
+  /* Shadows */
   --shadow-primary: var(--shadow-primary);
   --shadow-secondary: var(--shadow-secondary);
 }
@@ -159,8 +166,22 @@ body {
   font-family: "Vazirmatn", Arial, sans-serif;
   background-color: var(--color-bg-primary);
   color: var(--color-text);
-}
 
+  background-image: url("/images/background-body.png");
+  background-repeat: repeat-y;
+  background-position: center left top;
+  background-size: 100% auto;
+  background-attachment: fixed;
+}
+@media (max-width: 767px) {
+  body {
+    background-image: url("/images/background-body-mobile.png"); /* پسوند فایل را چک کن */
+    /* در صورت نیاز می‌توانی موقعیت یا سایز موبایل را هم اینجا شخصی‌سازی کنی: */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+}
 
 * {
   box-sizing: border-box;
@@ -201,4 +222,74 @@ img {
 ::selection{
   background-color: var(--color-primary);
   color: white;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* هاله‌ی محو پشت کل کروسل */
+.carousel-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.carousel-glow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18px -12px;
+  border-radius: 24px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(124, 58, 237, 0.28),
+    rgba(91, 33, 182, 0.12) 42%,
+    transparent 72%
+  );
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+/* قاب خود کروسل */
+.carousel-frame {
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  background: rgba(10, 8, 30, 0.82);
+  box-shadow:
+    0 0 18px rgba(124, 58, 237, 0.14),
+    inset 0 0 14px rgba(124, 58, 237, 0.08);
+}
+
+/* کارت‌های محصول */
+.product-card-glow {
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  background: rgba(12, 10, 34, 0.9);
+  box-shadow:
+    0 0 10px rgba(124, 58, 237, 0.12),
+    inset 0 0 10px rgba(124, 58, 237, 0.06);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.product-card-glow:hover {
+  border-color: rgba(192, 132, 252, 0.65);
+  box-shadow:
+    0 0 18px rgba(139, 92, 246, 0.3),
+    inset 0 0 12px rgba(139, 92, 246, 0.1);
 }

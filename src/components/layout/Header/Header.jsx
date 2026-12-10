@@ -27,10 +27,10 @@ async function Header(){
   }
 
     return(
-    <header>
+    <>
         <HeaderUp userPhone={userPhone} userId={userId} />
         <HeaderDown />
-    </header>
+    </>
     )
 }
 export default Header

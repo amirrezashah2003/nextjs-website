@@ -3,18 +3,32 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { FiBox, FiUsers, FiPlus, FiEdit2, FiTrash2, FiX, FiShield } from "react-icons/fi";
+import {
+  FiBox,
+  FiUsers,
+  FiPlus,
+  FiEdit2,
+  FiTrash2,
+  FiX,
+  FiShield,
+} from "react-icons/fi";
 import toast from "react-hot-toast";
 
 export default function AdminPage() {
-  const [activeTab, setActiveTab] = useState("products"); // 'products' | 'users'
-  
-  // States for Product Modal
+  const [activeTab, setActiveTab] = useState("products");
+
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [productForm, setProductForm] = useState({ category: "", brand: "", model: "", name: "", price: "", info: "", img: "" });
+  const [productForm, setProductForm] = useState({
+    category: "",
+    brand: "",
+    model: "",
+    name: "",
+    price: "",
+    info: "",
+    img: "",
+  });
 
-  // States for User Modal
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [userForm, setUserForm] = useState({ name: "", phone: "" });
@@ -22,110 +36,120 @@ export default function AdminPage() {
   const [originalProductForm, setOriginalProductForm] = useState(null);
   const [originalUserForm, setOriginalUserForm] = useState(null);
 
+  const queryClient = useQueryClient();
 
+  const glassCard =
+    "rounded-3xl border border-white/70 bg-white/65 shadow-[0_20px_70px_-35px_rgba(15,23,42,0.28)] backdrop-blur-2xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-900/60 in-[.dark]:shadow-black/30";
 
+  const secondaryText = "text-neutral-600 in-[.dark]:text-neutral-400";
 
+  const inputClass =
+    "w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/40 in-[.dark]:text-neutral-100 in-[.dark]:placeholder:text-neutral-500";
 
+  const decorativeBackground = (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl in-[.dark]:bg-sky-500/10" />
+      <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-indigo-300/25 blur-3xl in-[.dark]:bg-indigo-500/10" />
+      <div className="absolute left-1/3 top-1/3 h-64 w-64 rounded-full bg-violet-200/20 blur-3xl in-[.dark]:bg-violet-500/10" />
+    </div>
+  );
 
-
-
-  // --- FETCH PRODUCTS ---
   const { data: productsData, isLoading: productsLoading } = useQuery({
     queryKey: ["admin-products"],
     queryFn: async () => {
       const res = await axios.get("/api/admin/products");
       return res.data.products;
-    }
+    },
   });
-  
-  // --- FETCH USERS ---
+
   const { data: usersData, isLoading: usersLoading } = useQuery({
     queryKey: ["admin-users"],
     queryFn: async () => {
       const res = await axios.get("/api/admin/users");
       return res.data.users;
-    }
+    },
   });
-  
 
-
-
-
-
-  const queryClient = useQueryClient();
-  // --- PRODUCT MUTATIONS ---
   const saveProductMutation = useMutation({
     mutationFn: async (formData) => {
       if (editingProduct) {
-        return axios.put("/api/admin/products", { ...formData, id: editingProduct.id });
-      } else {
-        return axios.post("/api/admin/products", formData);
+        return axios.put("/api/admin/products", {
+          ...formData,
+          id: editingProduct.id,
+        });
       }
+
+      return axios.post("/api/admin/products", formData);
     },
     onSuccess: (res) => {
       toast.success(res.data.message || "عملیات موفقیت‌آمیز بود");
-      queryClient.invalidateQueries(["admin-products"]);
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       closeProductModal();
     },
     onError: (err) => {
       toast.error(err.response?.data?.error || "خطایی رخ داد");
-    }
+    },
   });
 
   const deleteProductMutation = useMutation({
     mutationFn: async (id) => axios.delete(`/api/admin/products?id=${id}`),
     onSuccess: () => {
       toast.success("محصول با موفقیت حذف شد.");
-      queryClient.invalidateQueries(["admin-products"]);
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
     },
-    onError: (err) => toast.error(err.response?.data?.error || "خطا در حذف محصول")
+    onError: (err) => {
+      toast.error(err.response?.data?.error || "خطا در حذف محصول");
+    },
   });
 
-
-
-
-
-
-  // --- USER MUTATIONS ---
   const updateUserMutation = useMutation({
-    mutationFn: async (formData) => {
-      return axios.put("/api/admin/users", { ...formData, id: editingUser.id });
-    },
+    mutationFn: async (formData) =>
+      axios.put("/api/admin/users", {
+        ...formData,
+        id: editingUser.id,
+      }),
     onSuccess: (res) => {
       toast.success(res.data.message || "کاربر بروزرسانی شد");
-      queryClient.invalidateQueries(["admin-users"]);
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       closeUserModal();
     },
-    onError: (err) => toast.error(err.response?.data?.error || "خطا در بروزرسانی کاربر")
+    onError: (err) => {
+      toast.error(err.response?.data?.error || "خطا در بروزرسانی کاربر");
+    },
   });
 
   const deleteUserMutation = useMutation({
     mutationFn: async (id) => axios.delete(`/api/admin/users?id=${id}`),
     onSuccess: () => {
       toast.success("کاربر با موفقیت حذف شد.");
-      queryClient.invalidateQueries(["admin-users"]);
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: (err) => toast.error(err.response?.data?.error || "خطا در حذف کاربر")
+    onError: (err) => {
+      toast.error(err.response?.data?.error || "خطا در حذف کاربر");
+    },
   });
 
-
-
-
-
-
-
-
-
-  // Handlers
   const handleOpenCreateProduct = () => {
     setEditingProduct(null);
-    setProductForm({ category: "", brand: "", model: "", name: "", price: "", info: "", img: "" });
-    setOriginalProductForm(null); 
+    setProductForm({
+      category: "",
+      brand: "",
+      model: "",
+      name: "",
+      price: "",
+      info: "",
+      img: "",
+    });
+    setOriginalProductForm(null);
     setIsProductModalOpen(true);
   };
 
   const handleOpenEditProduct = (product) => {
     setEditingProduct(product);
+
     const formData = {
       category: product.category || "",
       brand: product.brand || "",
@@ -133,10 +157,10 @@ export default function AdminPage() {
       name: product.name || "",
       price: product.price || "",
       info: product.info || "",
-      img: product.img || ""
+      img: product.img || "",
     };
+
     setProductForm(formData);
-    // 📌 ذخیره مقادیر اولیه برای مقایسه
     setOriginalProductForm({ ...formData });
     setIsProductModalOpen(true);
   };
@@ -147,23 +171,17 @@ export default function AdminPage() {
     setOriginalProductForm(null);
   };
 
-
-
-
-
-    // 📌 تابع بررسی اینکه آیا تغییری رخ داده است یا خیر
   const hasProductFormChanged = () => {
-    if (!originalProductForm) return true; // در حالت افزودن، همیشه مجاز به ارسال هستیم
+    if (!originalProductForm) return true;
+
     return Object.keys(originalProductForm).some(
       (key) => originalProductForm[key] !== (productForm[key] || "")
     );
   };
 
-  // 📌 هندلر ارسال فرم محصول
   const handleSubmitProductForm = (e) => {
     e.preventDefault();
 
-    // 🔥 اگر در حالت ویرایش هستیم و هیچ تغییری نداشته باشد، درخواست ارسال نشود
     if (editingProduct && !hasProductFormChanged()) {
       toast("هیچ تغییری ایجاد نشده است", { icon: "ℹ️" });
       return;
@@ -172,17 +190,14 @@ export default function AdminPage() {
     saveProductMutation.mutate(productForm);
   };
 
-
-
-
-
-
   const handleOpenEditUser = (user) => {
     setEditingUser(user);
+
     const formData = {
       name: user.name || "",
       phone: user.phone || "",
     };
+
     setUserForm(formData);
     setOriginalUserForm({ ...formData });
     setIsUserModalOpen(true);
@@ -191,125 +206,167 @@ export default function AdminPage() {
   const closeUserModal = () => {
     setIsUserModalOpen(false);
     setEditingUser(null);
-    setOriginalUserForm(null)
+    setOriginalUserForm(null);
   };
 
   const hasUserFormChanged = () => {
-  if (!originalUserForm) return true;
-  return Object.keys(originalUserForm).some(
-    (key) => originalUserForm[key] !== (userForm[key] || "")
-  );
-};
+    if (!originalUserForm) return true;
 
-// 📌 هندلر ارسال فرم کاربر
-const handleSubmitUserForm = (e) => {
-  e.preventDefault();
+    return Object.keys(originalUserForm).some(
+      (key) => originalUserForm[key] !== (userForm[key] || "")
+    );
+  };
 
-  // اگر هیچ تغییری ایجاد نشده بود
-  if (editingUser && !hasUserFormChanged()) {
-    toast("هیچ تغییری ایجاد نشده است", { icon: "ℹ️" });
-    return;
-  }
+  const handleSubmitUserForm = (e) => {
+    e.preventDefault();
 
-  updateUserMutation.mutate(userForm);
-};
+    if (editingUser && !hasUserFormChanged()) {
+      toast("هیچ تغییری ایجاد نشده است", { icon: "ℹ️" });
+      return;
+    }
 
+    updateUserMutation.mutate(userForm);
+  };
+
+  const tabButtonClass = (isActive) =>
+    `flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all sm:px-5 ${
+      isActive
+        ? "bg-primary text-white shadow-lg shadow-primary/20"
+        : "text-neutral-600 hover:bg-white/60 hover:text-neutral-900 in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.06] in-[.dark]:hover:text-white"
+    }`;
+
+  const actionButtonClass =
+    "rounded-xl p-2 transition hover:-translate-y-0.5";
 
   return (
-    <div className="min-h-screen bg-gray-50 in-[.dark]:bg-gray-950 text-gray-800 in-[.dark]:text-gray-100 p-4 md:p-8 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-center mb-8 bg-white in-[.dark]:bg-gray-900 p-6 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-800 gap-4">
+    <div className="relative min-h-screen overflow-hidden px-4 py-6 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-8">
+      {decorativeBackground}
+
+      <div className="relative mx-auto max-w-7xl">
+        {/* هدر و تب‌ها */}
+        <header
+          className={`${glassCard} mb-7 flex flex-col items-stretch justify-between gap-5 p-5 sm:p-6 lg:flex-row lg:items-center`}
+        >
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold flex items-center gap-3">
-              <FiShield className="text-primary in-[.dark]:text-primary" />
+            <h1 className="flex items-center gap-3 text-2xl font-black sm:text-3xl">
+              <FiShield className="text-primary" />
               پنل مدیریت ادمین
             </h1>
-            <p className="text-sm text-gray-500 in-[.dark]:text-gray-400 mt-1">
+            <p className={`mt-2 text-sm ${secondaryText}`}>
               مدیریت محصولات، سفارشات و کاربران فروشگاه
             </p>
           </div>
 
-          {/* Tabs */}
-          <div className="flex bg-gray-100 in-[.dark]:bg-gray-800 p-1.5 rounded-xl gap-2">
+          <div className="flex w-full gap-2 rounded-2xl border border-white/60 bg-white/40 p-1.5 backdrop-blur-xl in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.03] sm:w-fit">
             <button
+              type="button"
               onClick={() => setActiveTab("products")}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm transition-all ${
-                activeTab === "products"
-                  ? "bg-primary text-white shadow-md"
-                  : "text-gray-600 in-[.dark]:text-gray-300 hover:text-gray-900 in-[.dark]:hover:text-white"
-              }`}
+              className={tabButtonClass(activeTab === "products")}
             >
-              <FiBox /> محصولات ({productsData?.length || 0})
+              <FiBox />
+              محصولات ({productsData?.length || 0})
             </button>
+
             <button
+              type="button"
               onClick={() => setActiveTab("users")}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm transition-all ${
-                activeTab === "users"
-                  ? "bg-primary text-white shadow-md"
-                  : "text-gray-600 in-[.dark]:text-gray-300 hover:text-gray-900 in-[.dark]:hover:text-white"
-              }`}
+              className={tabButtonClass(activeTab === "users")}
             >
-              <FiUsers /> کاربران ({usersData?.length || 0})
+              <FiUsers />
+              کاربران ({usersData?.length || 0})
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* --- PRODUCTS TAB CONTENT --- */}
+        {/* بخش محصولات */}
         {activeTab === "products" && (
-          <div className="bg-white in-[.dark]:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-800 p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold">لیست محصولات</h2>
+          <section className={`${glassCard} min-w-0 p-4 sm:p-6`}>
+            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <p className="mb-1 text-xs font-semibold text-primary">
+                  مدیریت فروشگاه
+                </p>
+                <h2 className="text-xl font-black">لیست محصولات</h2>
+              </div>
+
               <button
+                type="button"
                 onClick={handleOpenCreateProduct}
-                className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl font-medium text-sm transition shadow-sm"
+                className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover"
               >
-                <FiPlus size={18} /> افزودن محصول جدید
+                <FiPlus size={18} />
+                افزودن محصول جدید
               </button>
             </div>
 
             {productsLoading ? (
-              <div className="text-center py-12 text-gray-400">در حال بارگذاری محصولات...</div>
+              <div className={`py-12 text-center text-sm ${secondaryText}`}>
+                در حال بارگذاری محصولات...
+              </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-right border-collapse">
+              <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/35 backdrop-blur-xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/20">
+                <table className="w-full min-w-[760px] border-collapse text-right">
                   <thead>
-                    <tr className="border-b border-gray-100 in-[.dark]:border-gray-800 text-gray-400 in-[.dark]:text-gray-500 text-sm">
-                      <th className="py-3 px-4">تصویر</th>
-                      <th className="py-3 px-4">نام محصول</th>
-                      <th className="py-3 px-4">دسته‌بندی</th>
-                      <th className="py-3 px-4">برند</th>
-                      <th className="py-3 px-4">قیمت (تومان)</th>
-                      <th className="py-3 px-4 text-center">عملیات</th>
+                    <tr className="border-b border-neutral-200/70 text-sm text-neutral-500 in-[.dark]:border-white/10 in-[.dark]:text-neutral-400">
+                      <th className="px-4 py-3.5">تصویر</th>
+                      <th className="px-4 py-3.5">نام محصول</th>
+                      <th className="px-4 py-3.5">دسته‌بندی</th>
+                      <th className="px-4 py-3.5">برند</th>
+                      <th className="px-4 py-3.5">قیمت (تومان)</th>
+                      <th className="px-4 py-3.5 text-center">عملیات</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 in-[.dark]:divide-gray-800 text-sm">
+
+                  <tbody className="divide-y divide-neutral-200/60 text-sm in-[.dark]:divide-white/[0.07]">
                     {productsData?.map((product) => (
-                      <tr key={product.id} className="hover:bg-gray-50/50 in-[.dark]:hover:bg-gray-800/50 transition">
-                        <td className="py-3 px-4">
-                          <img src={product.img || "/placeholder.png"} alt={product.name} className="w-12 h-12 object-cover rounded-lg border in-[.dark]:border-gray-700" />
+                      <tr
+                        key={product.id}
+                        className="transition hover:bg-white/45 in-[.dark]:hover:bg-white/[0.04]"
+                      >
+                        <td className="px-4 py-3">
+                          <img
+                            src={product.img || "/placeholder.png"}
+                            alt={product.name}
+                            className="h-12 w-12 rounded-xl border border-white/70 object-cover shadow-sm in-[.dark]:border-white/10"
+                          />
                         </td>
-                        <td className="py-3 px-4 font-semibold">{product.name}</td>
-                        <td className="py-3 px-4 text-gray-500 in-[.dark]:text-gray-400">{product.category}</td>
-                        <td className="py-3 px-4 text-gray-500 in-[.dark]:text-gray-400">{product.brand}</td>
-                        <td className="py-3 px-4 font-medium">{Number(product.price).toLocaleString()}</td>
-                        <td className="py-3 px-4 text-center">
+
+                        <td className="px-4 py-3 font-semibold">
+                          {product.name}
+                        </td>
+                        <td className={`px-4 py-3 ${secondaryText}`}>
+                          {product.category}
+                        </td>
+                        <td className={`px-4 py-3 ${secondaryText}`}>
+                          {product.brand}
+                        </td>
+                        <td className="px-4 py-3 font-medium">
+                          {Number(product.price).toLocaleString()}
+                        </td>
+
+                        <td className="px-4 py-3 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
+                              type="button"
                               onClick={() => handleOpenEditProduct(product)}
-                              className="p-2 bg-blue-50 in-[.dark]:bg-blue-950/40 text-blue-600 in-[.dark]:text-blue-400 rounded-lg hover:bg-blue-100 transition"
+                              className={`${actionButtonClass} bg-blue-500/10 text-blue-600 hover:bg-blue-500/15 in-[.dark]:text-blue-400`}
                               title="ویرایش"
                             >
                               <FiEdit2 size={16} />
                             </button>
+
                             <button
+                              type="button"
                               onClick={() => {
-                                if (confirm("آیا از حذف این محصول اطمینان دارید؟")) {
+                                if (
+                                  confirm(
+                                    "آیا از حذف این محصول اطمینان دارید؟"
+                                  )
+                                ) {
                                   deleteProductMutation.mutate(product.id);
                                 }
                               }}
-                              className="p-2 bg-red-50 in-[.dark]:bg-red-950/40 text-red-600 in-[.dark]:text-red-400 rounded-lg hover:bg-red-100 transition"
+                              className={`${actionButtonClass} bg-red-500/10 text-red-600 hover:bg-red-500/15 in-[.dark]:text-red-400`}
                               title="حذف"
                             >
                               <FiTrash2 size={16} />
@@ -318,66 +375,105 @@ const handleSubmitUserForm = (e) => {
                         </td>
                       </tr>
                     ))}
+
+                    {!productsData?.length && (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className={`px-4 py-12 text-center ${secondaryText}`}
+                        >
+                          محصولی برای نمایش وجود ندارد.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
             )}
-          </div>
+          </section>
         )}
 
-        {/* --- USERS TAB CONTENT --- */}
+        {/* بخش کاربران */}
         {activeTab === "users" && (
-          <div className="bg-white in-[.dark]:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-800 p-6">
-            <h2 className="text-xl font-bold mb-6">لیست کاربران ثبت‌نام شده</h2>
+          <section className={`${glassCard} min-w-0 p-4 sm:p-6`}>
+            <div className="mb-6">
+              <p className="mb-1 text-xs font-semibold text-primary">
+                مدیریت حساب‌ها
+              </p>
+              <h2 className="text-xl font-black">
+                لیست کاربران ثبت‌نام‌شده
+              </h2>
+            </div>
 
             {usersLoading ? (
-              <div className="text-center py-12 text-gray-400">در حال بارگذاری کاربران...</div>
+              <div className={`py-12 text-center text-sm ${secondaryText}`}>
+                در حال بارگذاری کاربران...
+              </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-right border-collapse">
+              <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/35 backdrop-blur-xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/20">
+                <table className="w-full min-w-[760px] border-collapse text-right">
                   <thead>
-                    <tr className="border-b border-gray-100 in-[.dark]:border-gray-800 text-gray-400 in-[.dark]:text-gray-500 text-sm">
-                      <th className="py-3 px-4">شناسه</th>
-                      <th className="py-3 px-4">نام کاربر</th>
-                      <th className="py-3 px-4">شماره تماس</th>
-                      <th className="py-3 px-4">تعداد آدرس‌ها</th>
-                      <th className="py-3 px-4">تعداد سفارشات</th>
-                      <th className="py-3 px-4 text-center">عملیات</th>
+                    <tr className="border-b border-neutral-200/70 text-sm text-neutral-500 in-[.dark]:border-white/10 in-[.dark]:text-neutral-400">
+                      <th className="px-4 py-3.5">شناسه</th>
+                      <th className="px-4 py-3.5">نام کاربر</th>
+                      <th className="px-4 py-3.5">شماره تماس</th>
+                      <th className="px-4 py-3.5">تعداد آدرس‌ها</th>
+                      <th className="px-4 py-3.5">تعداد سفارشات</th>
+                      <th className="px-4 py-3.5 text-center">عملیات</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 in-[.dark]:divide-gray-800 text-sm">
+
+                  <tbody className="divide-y divide-neutral-200/60 text-sm in-[.dark]:divide-white/[0.07]">
                     {usersData?.map((user) => (
-                      <tr key={user.id} className="hover:bg-gray-50/50 in-[.dark]:hover:bg-gray-800/50 transition">
-                        <td className="py-3 px-4 font-mono">
+                      <tr
+                        key={user.id}
+                        className="transition hover:bg-white/45 in-[.dark]:hover:bg-white/[0.04]"
+                      >
+                        <td className="px-4 py-3 font-mono">
                           {user.id === 1 ? (
-                            <span className="bg-primary in-[.dark]:bg-primary text-white px-2 py-1 rounded text-xs font-bold">
+                            <span className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-bold text-white shadow-sm">
                               ادمین کل (#1)
                             </span>
                           ) : (
                             `#${user.id}`
                           )}
                         </td>
-                        <td className="py-3 px-4 font-semibold">{user.name || "بدون نام"}</td>
-                        <td className="py-3 px-4 font-mono">{user.phone}</td>
-                        <td className="py-3 px-4">{user.addresses?.length || 0}</td>
-                        <td className="py-3 px-4">{user.orders?.length || 0}</td>
-                        <td className="py-3 px-4 text-center">
+
+                        <td className="px-4 py-3 font-semibold">
+                          {user.name || "بدون نام"}
+                        </td>
+                        <td className="px-4 py-3 font-mono">{user.phone}</td>
+                        <td className="px-4 py-3">
+                          {user.addresses?.length || 0}
+                        </td>
+                        <td className="px-4 py-3">
+                          {user.orders?.length || 0}
+                        </td>
+
+                        <td className="px-4 py-3 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
+                              type="button"
                               onClick={() => handleOpenEditUser(user)}
-                              className="p-2 bg-blue-50 in-[.dark]:bg-blue-950/40 text-blue-600 in-[.dark]:text-blue-400 rounded-lg hover:bg-blue-100 transition"
+                              className={`${actionButtonClass} bg-blue-500/10 text-blue-600 hover:bg-blue-500/15 in-[.dark]:text-blue-400`}
                               title="ویرایش کاربر"
                             >
                               <FiEdit2 size={16} />
                             </button>
+
                             {user.id !== 1 && (
                               <button
+                                type="button"
                                 onClick={() => {
-                                  if (confirm("آیا از حذف این کاربر اطمینان دارید؟")) {
+                                  if (
+                                    confirm(
+                                      "آیا از حذف این کاربر اطمینان دارید؟"
+                                    )
+                                  ) {
                                     deleteUserMutation.mutate(user.id);
                                   }
                                 }}
-                                className="p-2 bg-red-50 in-[.dark]:bg-red-950/40 text-red-600 in-[.dark]:text-red-400 rounded-lg hover:bg-red-100 transition"
+                                className={`${actionButtonClass} bg-red-500/10 text-red-600 hover:bg-red-500/15 in-[.dark]:text-red-400`}
                                 title="حذف کاربر"
                               >
                                 <FiTrash2 size={16} />
@@ -387,113 +483,177 @@ const handleSubmitUserForm = (e) => {
                         </td>
                       </tr>
                     ))}
+
+                    {!usersData?.length && (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className={`px-4 py-12 text-center ${secondaryText}`}
+                        >
+                          کاربری برای نمایش وجود ندارد.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
             )}
-          </div>
+          </section>
         )}
-
       </div>
 
-      {/* --- PRODUCT MODAL --- */}
+      {/* مودال محصول */}
       {isProductModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white in-[.dark]:bg-gray-900 rounded-2xl w-full max-w-2xl p-6 shadow-xl border border-gray-100 in-[.dark]:border-gray-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold">
-                {editingProduct ? "ویرایش محصول" : "افزودن محصول جدید"}
-              </h3>
-              <button onClick={closeProductModal} className="text-gray-400 hover:text-gray-600 in-[.dark]:hover:text-gray-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-neutral-950/40 p-4 backdrop-blur-md">
+          <div
+            className={`${glassCard} my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-7`}
+          >
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <p className="mb-1 text-xs font-semibold text-primary">
+                  مدیریت محصولات
+                </p>
+                <h3 className="text-xl font-black">
+                  {editingProduct ? "ویرایش محصول" : "افزودن محصول جدید"}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeProductModal}
+                className="rounded-xl border border-white/60 bg-white/50 p-2 text-neutral-500 transition hover:bg-white/80 hover:text-neutral-800 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08] in-[.dark]:hover:text-white"
+                aria-label="بستن"
+              >
                 <FiX size={22} />
               </button>
             </div>
 
             <form onSubmit={handleSubmitProductForm} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">نام محصول</label>
+                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                    نام محصول
+                  </label>
                   <input
                     type="text"
                     value={productForm.name}
-                    onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, name: e.target.value })
+                    }
                     required
-                    className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
+                    className={inputClass}
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">دسته‌بندی</label>
+                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                    دسته‌بندی
+                  </label>
                   <input
                     type="text"
                     value={productForm.category}
-                    onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        category: e.target.value,
+                      })
+                    }
                     required
-                    className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
+                    className={inputClass}
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">برند</label>
+                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                    برند
+                  </label>
                   <input
                     type="text"
                     value={productForm.brand}
-                    onChange={(e) => setProductForm({ ...productForm, brand: e.target.value })}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, brand: e.target.value })
+                    }
                     required
-                    className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
+                    className={inputClass}
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">مدل</label>
+                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                    مدل
+                  </label>
                   <input
                     type="text"
                     value={productForm.model}
-                    onChange={(e) => setProductForm({ ...productForm, model: e.target.value })}
-                    className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, model: e.target.value })
+                    }
+                    className={inputClass}
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">قیمت (تومان)</label>
+                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                    قیمت (تومان)
+                  </label>
                   <input
                     type="number"
                     value={productForm.price}
-                    onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, price: e.target.value })
+                    }
                     required
-                    className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
+                    className={inputClass}
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">لینک تصویر</label>
+                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                    لینک تصویر
+                  </label>
                   <input
                     type="text"
                     value={productForm.img}
-                    onChange={(e) => setProductForm({ ...productForm, img: e.target.value })}
-                    className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, img: e.target.value })
+                    }
+                    className={inputClass}
+                    dir="ltr"
                   />
                 </div>
               </div>
+
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">توضیحات مشخصات</label>
+                <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                  توضیحات مشخصات
+                </label>
                 <textarea
-                  rows="3"
+                  rows={3}
                   value={productForm.info}
-                  onChange={(e) => setProductForm({ ...productForm, info: e.target.value })}
-                  className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-                ></textarea>
+                  onChange={(e) =>
+                    setProductForm({ ...productForm, info: e.target.value })
+                  }
+                  className={`${inputClass} resize-y`}
+                />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 in-[.dark]:border-gray-800">
+              <div className="flex flex-col-reverse gap-3 border-t border-neutral-200/70 pt-5 in-[.dark]:border-white/10 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeProductModal}
-                  className="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 in-[.dark]:bg-gray-800  hover:text-gray-800 hover:bg-gray-200 transition"
+                  className="rounded-xl border border-white/60 bg-white/50 px-5 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
                 >
                   انصراف
                 </button>
+
                 <button
                   type="submit"
                   disabled={saveProductMutation.isPending}
-                  className="px-6 py-2.5 rounded-xl text-sm font-medium bg-primary hover:bg-primary-hover  text-white transition shadow-sm"
+                  className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saveProductMutation.isPending ? "در حال ذخیره..." : "ذخیره محصول"}
+                  {saveProductMutation.isPending
+                    ? "در حال ذخیره..."
+                    : "ذخیره محصول"}
                 </button>
               </div>
             </form>
@@ -501,83 +661,84 @@ const handleSubmitUserForm = (e) => {
         </div>
       )}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      {/* --- USER MODAL --- */}
+      {/* مودال کاربر */}
       {isUserModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white in-[.dark]:bg-gray-900 rounded-2xl w-full max-w-md p-6 shadow-xl border border-gray-100 in-[.dark]:border-gray-800">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold">ویرایش اطلاعات کاربر</h3>
-              <button onClick={closeUserModal} className="text-gray-400 hover:text-gray-600 in-[.dark]:hover:text-gray-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/40 p-4 backdrop-blur-md">
+          <div className={`${glassCard} w-full max-w-md p-5 sm:p-7`}>
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <p className="mb-1 text-xs font-semibold text-primary">
+                  مدیریت حساب‌ها
+                </p>
+                <h3 className="text-xl font-black">
+                  ویرایش اطلاعات کاربر
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeUserModal}
+                className="rounded-xl border border-white/60 bg-white/50 p-2 text-neutral-500 transition hover:bg-white/80 hover:text-neutral-800 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08] in-[.dark]:hover:text-white"
+                aria-label="بستن"
+              >
                 <FiX size={22} />
               </button>
             </div>
 
             <form onSubmit={handleSubmitUserForm} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">نام و نام خانوادگی</label>
+                <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                  نام و نام خانوادگی
+                </label>
                 <input
                   type="text"
                   value={userForm.name}
-                  onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
-                  className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">شماره تماس</label>
-                <input
-                  type="text"
-                  value={userForm.phone}
-                  onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
-                  required
-                  className="w-full bg-gray-50 in-[.dark]:bg-gray-800 border border-gray-200 in-[.dark]:border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
+                  onChange={(e) =>
+                    setUserForm({ ...userForm, name: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 in-[.dark]:border-gray-800">
+              <div>
+                <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
+                  شماره تماس
+                </label>
+                <input
+                  type="text"
+                  value={userForm.phone}
+                  onChange={(e) =>
+                    setUserForm({ ...userForm, phone: e.target.value })
+                  }
+                  required
+                  className={inputClass}
+                  dir="ltr"
+                />
+              </div>
+
+              <div className="flex flex-col-reverse gap-3 border-t border-neutral-200/70 pt-5 in-[.dark]:border-white/10 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeUserModal}
-                  className="px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 in-[.dark]:bg-gray-800 hover:bg-gray-200 hover:text-gray-800 transition"
+                  className="rounded-xl border border-white/60 bg-white/50 px-5 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
                 >
                   انصراف
                 </button>
+
                 <button
                   type="submit"
                   disabled={updateUserMutation.isPending}
-                  className="px-6 py-2.5 rounded-xl text-sm font-medium bg-primary hover:bg-primary-hover text-white transition shadow-sm"
+                  className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {updateUserMutation.isPending ? "در حال بروزرسانی..." : "بروزرسانی کاربر"}
+                  {updateUserMutation.isPending
+                    ? "در حال بروزرسانی..."
+                    : "بروزرسانی کاربر"}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }

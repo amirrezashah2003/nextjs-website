@@ -58,7 +58,7 @@ function HeaderUp({ userPhone, userId }) {
   const totalItems = userId ? serverItemsCount : guestCount;
 
   return (
-    <div className="bg-bg-tertiary h-20 select-none text-xs sm:text-sm md:text-base transition-colors relative z-50">
+    <div className="bg-bg-tertiary h-20 select-none text-xs sm:text-sm md:text-base transition-colors relative z-40">
       <div className="container h-full px-4 flex items-center">
         <div className="w-full grid grid-cols-10 justify-start ">
           {/* سمت راست: لوگو + سرچ دسکتاپ */}

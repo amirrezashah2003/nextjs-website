@@ -1,218 +1,320 @@
 import React from "react";
 import AboutGallery from "@/components/AboutGallery/AboutGallery";
-import { 
-  FaCode, FaServer, FaDatabase, FaShieldAlt, FaBolt, 
-  FaLaptopCode, FaCheckCircle, FaLayerGroup, FaRocket, 
-  FaShoppingCart, FaUserShield, FaLightbulb 
+import {
+  FaCode,
+  FaServer,
+  FaDatabase,
+  FaShieldAlt,
+  FaBolt,
+  FaLaptopCode,
+  FaCheckCircle,
+  FaLayerGroup,
+  FaRocket,
+  FaShoppingCart,
+  FaUserShield,
+  FaLightbulb,
 } from "react-icons/fa";
+
+const glassCard =
+  "border border-white/60 bg-white/55 shadow-[0_12px_40px_-18px_rgba(30,20,70,0.22)] backdrop-blur-xl " +
+  "in-[.dark]:border-white/10 in-[.dark]:bg-[#100b20]/55 " +
+  "in-[.dark]:shadow-[0_12px_40px_-18px_rgba(0,0,0,0.7)]";
+
+const mutedText = "text-gray-600 in-[.dark]:text-gray-300";
+const subtleText = "text-gray-500 in-[.dark]:text-gray-400";
+
+const skills = [
+  {
+    title: "Next.js (App Router)",
+    desc: "SSR, SSG, Route Handlers, Middleware",
+    icon: <FaRocket />,
+  },
+  {
+    title: "React و مدیریت وضعیت",
+    desc: "React Query (TanStack)، Context و Custom Hooks",
+    icon: <FaCode />,
+  },
+  {
+    title: "استایل و رابط کاربری",
+    desc: "Tailwind CSS v4، طراحی واکنش‌گرا و CSS Variables",
+    icon: <FaLayerGroup />,
+  },
+  {
+    title: "پایگاه داده و بک‌اند",
+    desc: "Prisma ORM، SQLite، طراحی API و JWT Auth",
+    icon: <FaDatabase />,
+  },
+  {
+    title: "JavaScript و اکوسیستم",
+    desc: "ES6+، Axios، Swiper.js و Next-Themes",
+    icon: <FaServer />,
+  },
+  {
+    title: "امنیت و کارایی",
+    desc: "Edge Runtime، کوکی‌های HTTP-only و رفع مشکلات Hydration",
+    icon: <FaShieldAlt />,
+  },
+];
+
+const projectFeatures = [
+  {
+    title: "مدیریت داده‌ها و پایگاه داده",
+    desc: "مهاجرت از JSON Server به SQLite با استفاده از Prisma ORM و اسکریپت‌های Seed سفارشی برای پایداری و سازمان‌دهی مدل‌های داده.",
+  },
+  {
+    title: "احراز هویت امن (OTP و JWT)",
+    desc: "پیاده‌سازی ورود پیامکی امن، کوکی‌های HTTP-only و اعتبارسنجی در سطح Edge با کتابخانه jose در Middleware.",
+  },
+  {
+    title: "سبد خرید هوشمند",
+    desc: "نگهداری سبد خرید مهمان در LocalStorage و ادغام خودکار آن با دیتابیس پس از ورود کاربر، با استفاده از تراکنش‌های Prisma.",
+  },
+  {
+    title: "کارایی و بهینه‌سازی رندر",
+    desc: "استفاده از TanStack React Query برای کش‌کردن درخواست‌ها، پیش‌بارگذاری داده‌ها و رفع ناسازگاری‌های SSR و Client Hydration.",
+  },
+  {
+    title: "طراحی واکنش‌گرا و تم روشن/تاریک",
+    desc: "پشتیبانی از تم‌های روشن و تاریک با next-themes، متغیرهای CSS سفارشی و ساختار واکنش‌گرا بر پایه Tailwind CSS v4.",
+  },
+  {
+    title: "پنل مدیریت و کنترل دسترسی",
+    desc: "پنل ادمین اختصاصی برای مدیریت محصولات و کاربران، تفکیک نقش‌ها و اعتبارسنجی امن مسیرها در سمت سرور.",
+  },
+];
+
+const productFeatures = [
+  {
+    title: "احراز هویت امن با OTP",
+    desc: "ورود با رمز یک‌بارمصرف، مدیریت نشست با JWT و کوکی‌های httpOnly و خروج ایمن در سمت سرور.",
+    icon: <FaUserShield />,
+  },
+  {
+    title: "محافظت از مسیرهای حساس",
+    desc: "اعتبارسنجی JWT و بررسی نقش ادمین در Middleware با استفاده از کتابخانه سازگار با Edge یعنی jose.",
+    icon: <FaShieldAlt />,
+  },
+  {
+    title: "سبد خرید ترکیبی",
+    desc: "نگهداری سبد مهمان در LocalStorage و ادغام خودکار آن با دیتابیس پس از ورود کاربر.",
+    icon: <FaShoppingCart />,
+  },
+  {
+    title: "پنل مدیریت اختصاصی",
+    desc: "مدیریت محصولات و کاربران با تفکیک نقش‌ها، تب‌های پویا و اتصال به APIهای اختصاصی.",
+    icon: <FaLaptopCode />,
+  },
+];
+
+const reasons = [
+  {
+    title: "نگرش محصولی",
+    desc: "از نیاز کاربر شروع می‌کنم، نه از کتابخانه.",
+  },
+  {
+    title: "تصمیم‌های فنی دلیل‌دار",
+    desc: "هر انتخاب بر اساس نیاز واقعی و قابل توضیح بوده است، نه صرفاً مد روز.",
+  },
+  {
+    title: "توجه به جزئیات",
+    desc: "به مدیریت خطا، هماهنگی داده، امنیت مسیرها و ناسازگاری Hydration توجه می‌کنم.",
+  },
+  {
+    title: "کد قابل تحویل به تیم",
+    desc: "ساختاری تمیز، هوک‌های قابل‌استفاده‌مجدد و الگوهای یکدست می‌سازم.",
+  },
+];
+
+function SectionTitle({ icon, children, className = "" }) {
+  return (
+    <h2
+      className={`flex items-center gap-3 text-xl font-bold sm:text-2xl ${className}`}
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
+        {icon}
+      </span>
+      <span>{children}</span>
+    </h2>
+  );
+}
+
+function CheckFeature({ title, desc }) {
+  return (
+    <div className="flex items-start gap-3">
+      <FaCheckCircle className="mt-1 shrink-0 text-green-500" />
+      <div className="space-y-1">
+        <h3 className="font-semibold">{title}</h3>
+        <p className={`text-sm leading-7 ${mutedText}`}>{desc}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-bg-tertiary text-gray-900 in-[.dark]:text-gray-100 transition-colors duration-300 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto space-y-16">
+    <main className="relative isolate min-h-screen overflow-hidden px-4 py-10 text-gray-900 transition-colors duration-300 sm:px-6 sm:py-14 lg:px-8 in-[.dark]:text-gray-100">
+      {/* لکه‌های نوری پس‌زمینه؛ بدون تغییر در ساختار اصلی صفحه */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute -right-32 top-20 h-72 w-72 rounded-full bg-primary/10 blur-3xl in-[.dark]:bg-primary/15" />
+        <div className="absolute -left-36 top-[42rem] h-80 w-80 rounded-full bg-fuchsia-400/10 blur-3xl in-[.dark]:bg-fuchsia-500/10" />
+        <div className="absolute -right-32 bottom-20 h-72 w-72 rounded-full bg-violet-400/10 blur-3xl in-[.dark]:bg-violet-500/10" />
+      </div>
 
-        {/* ================= بخش اول: گالری چرخنده تصاویر و معرفی کوتاه ================= */}
-        <section className="text-center space-y-8">
-            
-            {/* فراخوانی کامپوننت کلاینتِ گالری */}
+      <div className="mx-auto max-w-5xl space-y-8 sm:space-y-10">
+        {/* معرفی */}
+        <section className="space-y-8 text-center sm:space-y-10">
+          <div className={`space-y-5 rounded-[2rem] px-5 py-8 sm:px-10 sm:py-10 ${glassCard}`}>
             <AboutGallery />
+            <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary">
+              معرفی فنی و مسیر کاری
+            </span>
 
-            {/* ================= عنوان و مقدمه ================= */}
-            <div className="text-center space-y-4">
-                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                  معماری و روایت فنی <span className="text-primary">پروژه</span>
-                </h2>
-                <p className="max-w-3xl mx-auto text-base sm:text-lg text-gray-600 in-[.dark]:text-gray-300 leading-relaxed">
-                  سلام، من <span className="font-semibold text-primary">امیررضا</span> هستم؛ توسعه‌دهنده فرانت‌اند و سازنده سامانه‌های وب مقیاس‌پذیر. تمرکز من فقط بر اجرای طرح‌ها نیست؛ روی مهندسی یک محصول کامل است: مسیر کاربر، ساختار داده، سرعت نمایش، امنیت مسیرهای حساس و تجربه‌ای که در موبایل و دسکتاپ یکسان و روان بماند.
-                </p>
-                <p className="max-w-3xl mx-auto text-sm sm:text-base text-gray-500 in-[.dark]:text-gray-400 leading-relaxed">
-                  در پروژه‌ای که این سند بر اساس آن نوشته شده، یک فروشگاه اینترنتی واقعی را از صفر ساخته‌ام — از معماری پایه و سیستم طراحی گرفته تا لایه داده، احراز هویت، سبد خرید ترکیبی مهمان/کاربر و پنل مدیریت. این صفحه را طوری تنظیم کرده‌ام که هر کارفرما یا تک‌لیدری بتواند در چند دقیقه تصویر دقیقی از توانایی فنی و نحوه نگرش من به کیفیت پیدا کند.
-                </p>
-                <p className="max-w-3xl mx-auto text-sm sm:text-base text-gray-500 in-[.dark]:text-gray-400 leading-relaxed">
-                  برای مشاهده دقیق تر ساختار پروژه و تکنولوژی های استفاده شده وارد <a className="inline-flex justify-center text-primary! font-bold underline! underline-offset-8! mx-1" href="https://github.com/amirrezashah2003/nextjs-website"> گیت هاب </a> من شوید.
-                </p>
-            </div>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              معماری و روایت فنی{" "}
+              <span className="bg-gradient-to-l from-primary to-fuchsia-500 bg-clip-text text-transparent">
+                پروژه
+              </span>
+            </h1>
+
+            <p className={`mx-auto max-w-3xl text-base leading-8 sm:text-lg ${mutedText}`}>
+              سلام، من <span className="font-bold text-primary">امیررضا</span>{" "}
+              هستم؛ توسعه‌دهنده فرانت‌اند و سازنده سامانه‌های وب مقیاس‌پذیر.
+              تمرکز من فقط بر اجرای طرح‌ها نیست؛ روی مهندسی یک محصول کامل است:
+              مسیر کاربر، ساختار داده، سرعت نمایش، امنیت مسیرهای حساس و تجربه‌ای
+              که در موبایل و دسکتاپ یکسان و روان بماند.
+            </p>
+
+            <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
+              در این پروژه، یک فروشگاه اینترنتی واقعی را از صفر ساخته‌ام؛ از
+              معماری پایه و سیستم طراحی گرفته تا لایه داده، احراز هویت، سبد خرید
+              ترکیبی مهمان و کاربر و پنل مدیریت. این صفحه را طوری تنظیم کرده‌ام
+              که کارفرما یا تک‌لید بتواند در چند دقیقه تصویری روشن از توانایی
+              فنی و نگاهم به کیفیت پیدا کند.
+            </p>
+
+            <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
+              برای مشاهده جزئیات ساختار پروژه و فناوری‌های استفاده‌شده، به{" "}
+              <a
+                className="mx-1 inline-flex font-bold  hover:text-primary!"
+                href="https://github.com/amirrezashah2003/nextjs-website"
+                target="_blank"
+                rel="noreferrer"
+              >
+                گیت‌هاب من
+              </a>{" "}
+              سر بزنید.
+            </p>
+          </div>
         </section>
 
-        {/* ================= بخش دوم: مهارت‌های تخصصی ================= */}
-        <section className="space-y-6">
-          <h2 className="text-2xl font-bold border-b pb-3 border-gray-200 in-[.dark]:border-gray-800 flex items-center gap-2">
-            <FaLaptopCode className="text-primary" /> مهارت‌ها و تکنولوژی‌های تخصصی
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {[
-              { title: "Next.js (App Router)", desc: "SSR, SSG, Route Handlers, Middleware", icon: <FaRocket /> },
-              { title: "React & State Management", desc: "React Query (TanStack), Context, Custom Hooks", icon: <FaCode /> },
-              { title: "Styling & UI", desc: "Tailwind CSS v4, Responsive Design, CSS Variables", icon: <FaLayerGroup /> },
-              { title: "Database & Backend", desc: "Prisma ORM, SQLite, API Design, JWT Auth", icon: <FaDatabase /> },
-              { title: "JavaScript & Ecosystem", desc: "ES6+, Axios, Swiper.js, Next-Themes", icon: <FaServer /> },
-              { title: "Security & Performance", desc: "Edge Runtime (jose), HTTP-only Cookies, Hydration Fixes", icon: <FaShieldAlt /> },
-            ].map((skill, index) => (
-              <div 
-                key={index} 
-                className="bg-white in-[.dark]:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-700 hover:shadow-md transition space-y-3"
+        {/* مهارت‌ها */}
+        <section className={`space-y-6 rounded-[2rem] p-5 sm:p-8 ${glassCard}`}>
+          <SectionTitle icon={<FaLaptopCode />}>
+            مهارت‌ها و فناوری‌های تخصصی
+          </SectionTitle>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+            {skills.map((skill) => (
+              <article
+                key={skill.title}
+                className={`group rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_16px_35px_-20px_rgba(124,58,237,0.4)] ${glassCard}`}
               >
-                <div className="text-3xl text-primary">{skill.icon}</div>
-                <h3 className="font-bold text-lg">{skill.title}</h3>
-                <p className="text-sm text-gray-600 in-[.dark]:text-gray-400">{skill.desc}</p>
-              </div>
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-2xl text-primary transition group-hover:scale-105">
+                  {skill.icon}
+                </div>
+                <h3 className="mb-2 font-bold">{skill.title}</h3>
+                <p className={`text-sm leading-6 ${mutedText}`}>{skill.desc}</p>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* ================= بخش سوم: توضیحات تخصصی معماری و پروژه فروشگاهی ================= */}
-        <section className="space-y-6 bg-white in-[.dark]:bg-gray-800/50 p-6 sm:p-8 rounded-3xl border border-gray-200 in-[.dark]:border-gray-700 shadow-sm">
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold flex items-center gap-2">
-              <FaBolt className="text-primary" /> معماری و قابلیت‌های وب‌سایت فروشگاهی (پروژه شاخص)
-            </h2>
-            <p className="text-gray-600 in-[.dark]:text-gray-400 text-sm leading-relaxed">
-              این وب‌سایت یک فروشگاه اینترنتی برای عرضه و مدیریت محصولات دیجیتال است که با هدف ساخت تجربه‌ای روان، قابل‌اعتماد و توسعه‌پذیر طراحی و پیاده‌سازی شده است. در این پروژه، تمرکز من فقط بر نمایش صفحات نبوده؛ تلاش کرده‌ام مسیر کامل کاربر، از پیدا کردن محصول و بررسی جزئیات آن تا ورود، مدیریت سبد خرید و ثبت اطلاعات حساب کاربری، منسجم و قابل‌استفاده باشد.
+        {/* معماری پروژه */}
+        <section className={`space-y-6 rounded-[2rem] p-5 sm:p-8 ${glassCard}`}>
+          <div className="space-y-4">
+            <SectionTitle icon={<FaBolt />}>
+              معماری و قابلیت‌های فروشگاه
+            </SectionTitle>
+            <p className={`text-sm leading-8 sm:text-base ${mutedText}`}>
+              این وب‌سایت یک فروشگاه اینترنتی برای عرضه و مدیریت محصولات
+              دیجیتال است که با هدف ساخت تجربه‌ای روان، قابل‌اعتماد و
+              توسعه‌پذیر طراحی شده است. تمرکز من فقط بر نمایش صفحات نبوده؛
+              تلاش کرده‌ام مسیر کامل کاربر، از پیدا کردن محصول و بررسی جزئیات آن
+              تا ورود، مدیریت سبد خرید و ثبت اطلاعات حساب کاربری، منسجم و
+              کاربردی باشد.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold">مدیریت داده‌ها و پایگاه داده مدرن</h4>
-                  <p className="text-sm text-gray-600 in-[.dark]:text-gray-400">مهاجرت از JSON Server به SQLite با استفاده از Prisma ORM و اسکریپت‌های Seed سفارشی برای پایداری و سازماندهی مدل‌های داده.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold">سیستم احراز هویت امن (OTP & JWT)</h4>
-                  <p className="text-sm text-gray-600 in-[.dark]:text-gray-400">پیاده‌سازی ورود پیامکی امن، کوکی‌های HTTP-only و اعتبارسنجی در سطح Edge با پکیج سازگار `jose` در Middleware.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold">سبد خرید هوشمند (Guest & Authenticated Sync)</h4>
-                  <p className="text-sm text-gray-600 in-[.dark]:text-gray-400">قابلیت نگهداری سبد خرید مهمان در LocalStorage و ادغام خودکار آن با دیتابیس پس از لاگین کاربر با استفاده از تراکنش‌های Prisma.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold">کارایی و بهینه‌سازی رندرینگ</h4>
-                  <p className="text-sm text-gray-600 in-[.dark]:text-gray-400">استفاده از TanStack React Query برای کش‌کردن درخواست‌ها، پیش‌بارگذاری داده‌ها و رفع کامل ناسازگاری‌های SSR/Client Hydration.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold">طراحی واکنش‌گرا و in-[.dark]/Light Mode</h4>
-                  <p className="text-sm text-gray-600 in-[.dark]:text-gray-400">پشتیبانی کامل از تم‌های روشن و تاریک با `next-themes`، متغیرهای CSS سفارشی و ساختار کاملاً Responsive بر اساس Tailwind CSS v4.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold">پنل مدیریت پیشرفته و کنترل دسترسی</h4>
-                  <p className="text-sm text-gray-600 in-[.dark]:text-gray-400">پنل ادمین اختصاصی با قابلیت مدیریت محصولات و کاربران، تفکیک نقش‌ها و اعتبارسنجی امن مسیرها در سمت سرور.</p>
-                </div>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-5 border-t border-gray-200/70 pt-6 sm:grid-cols-2 in-[.dark]:border-white/10">
+            {projectFeatures.map((feature) => (
+              <CheckFeature
+                key={feature.title}
+                title={feature.title}
+                desc={feature.desc}
+              />
+            ))}
           </div>
         </section>
 
-        {/* ================= بخش پایانی: قابلیت‌ها و چرا من ================= */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-16 text-gray-900 in-[.dark]:text-gray-100">
-          
-          {/* قابلیت‌های کلیدی محصول */}
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold flex items-center gap-2 border-b pb-3 border-gray-200 in-[.dark]:border-gray-800">
-              <FaShoppingCart className="text-primary" /> قابلیت‌های کلیدی محصول
-            </h3>
+        {/* قابلیت‌های محصول */}
+        <section className={`space-y-6 rounded-[2rem] p-5 sm:p-8 ${glassCard}`}>
+          <SectionTitle icon={<FaShoppingCart />}>
+            قابلیت‌های کلیدی محصول
+          </SectionTitle>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white in-[.dark]:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-700 space-y-2">
-                <FaUserShield className="text-2xl text-primary" />
-                <h4 className="font-bold">احراز هویت امن با OTP</h4>
-                <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">ورود با رمز یک‌بارمصرف، مدیریت نشست با توکن JWT و کوکی‌های httpOnly و خروج ایمن در سمت سرور.</p>
-              </div>
-
-              <div className="bg-white in-[.dark]:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-700 space-y-2">
-                <FaShieldAlt className="text-2xl text-primary" />
-                <h4 className="font-bold">Middleware سازگار با Edge</h4>
-                <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">محافظت از مسیرهای حساس با کتابخانه jose برای اعتبارسنجی JWT و تشخیص نقش ادمین در نقطه ورود درخواست‌ها.</p>
-              </div>
-
-              <div className="bg-white in-[.dark]:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-700 space-y-2">
-                <FaShoppingCart className="text-2xl text-primary" />
-                <h4 className="font-bold">سبد خرید ترکیبی</h4>
-                <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">نگهداری سبد مهمان در localStorage و ادغام خودکار آن با دیتابیس پس از ورود با تراکنش‌های امن Prisma.</p>
-              </div>
-
-              <div className="bg-white in-[.dark]:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 in-[.dark]:border-gray-700 space-y-2">
-                <FaLaptopCode className="text-2xl text-primary" />
-                <h4 className="font-bold">پنل مدیریت اختصاصی</h4>
-                <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">مدیریت محصولات و کاربران با تفکیک نقش‌ها، تب‌های پویا و اتصال مستقیم به APIهای اختصاصی.</p>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {productFeatures.map((feature) => (
+              <article
+                key={feature.title}
+                className={`rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/30 ${glassCard}`}
+              >
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-xl text-primary">
+                  {feature.icon}
+                </div>
+                <h3 className="mb-2 font-bold">{feature.title}</h3>
+                <p className={`text-xs leading-6 ${mutedText}`}>{feature.desc}</p>
+              </article>
+            ))}
           </div>
-
-          {/* چرا من؟ */}
-          <div className="space-y-6 bg-white in-[.dark]:bg-gray-800/80 p-6 sm:p-8 rounded-3xl border border-gray-200 in-[.dark]:border-gray-700 shadow-sm">
-            <h3 className="text-2xl font-bold flex items-center gap-2">
-              <FaLightbulb className="text-primary" /> چرا من؟
-            </h3>
-            <p className="text-sm sm:text-base text-gray-600 in-[.dark]:text-gray-300">
-              اگر به‌دنبال کسی هستید که فقط صفحات زیبا نسازد، بلکه مسئول معماری، کیفیت و رفتار واقعی محصول باشد، این پروژه نشان می‌دهد که چگونه کار می‌کنم:
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold text-sm">نگرش محصولی</h4>
-                  <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">از نیاز کاربر شروع می‌کنم، نه از کتابخانه.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold text-sm">تصمیم‌های فنی دلیل‌دار</h4>
-                  <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">هر انتخاب بر اساس نیاز واقعی و قابل توضیح بوده است، نه مد روز بودن.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold text-sm">توجه به جزئیات بی‌صدا</h4>
-                  <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">مدیریت خطا، هماهنگی داده، امنیت مسیرها و ناسازگاری هیدریشن.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <FaCheckCircle className="text-green-500 mt-1 shrink-0" />
-                <div>
-                  <h4 className="font-semibold text-sm">کد قابل تحویل به تیم</h4>
-                  <p className="text-xs text-gray-600 in-[.dark]:text-gray-400">ساختاری تمیز، هوک‌های قابل استفاده مجدد و الگوهای یکدست.</p>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-sm text-gray-600 in-[.dark]:text-gray-300 pt-2 border-t border-gray-200 in-[.dark]:border-gray-700">
-              این پروژه نشان می‌دهد که می‌توانم از ایده تا محصول کامل را مستقل ببرم و در تیم نیز با همین نگرش کیفیت‌محور contribution مؤثر داشته باشم. آماده‌ام در یک مصاحبه کوتاه یا بررسی کد، جزئیات فنی هر بخش را دقیق توضیح دهم.
-            </p>
-          </div>
-
         </section>
 
+        {/* چرا من؟ */}
+        <section className={`space-y-6 rounded-[2rem] p-5 sm:p-8 ${glassCard}`}>
+          <SectionTitle icon={<FaLightbulb />}>چرا من؟</SectionTitle>
+
+          <p className={`text-sm leading-8 sm:text-base ${mutedText}`}>
+            اگر به‌دنبال کسی هستید که فقط صفحات زیبا نسازد، بلکه مسئول معماری،
+            کیفیت و رفتار واقعی محصول باشد، این پروژه نشان می‌دهد که چگونه
+            کار می‌کنم:
+          </p>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {reasons.map((reason) => (
+              <div key={reason.title} className="flex items-start gap-3">
+                <FaCheckCircle className="mt-1 shrink-0 text-green-500" />
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold">{reason.title}</h3>
+                  <p className={`text-xs leading-6 ${mutedText}`}>
+                    {reason.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p
+            className={`border-t border-gray-200/70 pt-5 text-sm leading-8 ${mutedText} in-[.dark]:border-white/10`}
+          >
+            این پروژه نشان می‌دهد که می‌توانم یک ایده را مستقل از مرحله‌ی طراحی
+            تا محصولی کامل پیش ببرم و در یک تیم نیز با همین نگاه کیفیت‌محور،
+            مشارکت مؤثر داشته باشم. آماده‌ام در یک گفت‌وگوی کوتاه یا بررسی کد،
+            جزئیات فنی هر بخش را دقیق توضیح دهم.
+          </p>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
