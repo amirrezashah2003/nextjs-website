@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import axios from "axios";
 import { useSearchParams } from "next/navigation";
 import { FiArrowRight, FiLock, FiPhone, FiShield } from "react-icons/fi";
@@ -11,9 +11,18 @@ function AuthContent() {
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [countdown, setCountdown] = useState(0);
 
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callback") || "/";
+
+  // ⏱️ Countdown Timer
+  useEffect(() => {
+    if (countdown > 0) {
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [countdown]);
 
   // اعتبارسنجی شماره موبایل ایران
   const validateIranianPhone = (phoneNumber) => {
@@ -36,10 +45,16 @@ function AuthContent() {
     try {
       await axios.post("/api/auth/send-otp", { phone });
       setStep("otp");
+      setCountdown(120); // 2 دقیقه برای درخواست مجدد
     } catch (err) {
-      setError(
-        err.response?.data?.error || "خطایی رخ داد. دوباره تلاش کنید."
-      );
+      const message = err.response?.data?.error || "خطایی رخ داد. دوباره تلاش کنید.";
+      setError(message);
+      
+      // 🕒 استخراج زمان باقیمانده از پیام خطا
+      const match = message.match(/(\d+)\s*ثانیه/);
+      if (match) {
+        setCountdown(parseInt(match[1]));
+      }
     } finally {
       setLoading(false);
     }
@@ -87,10 +102,18 @@ function AuthContent() {
       window.alert("خوش آمدید");
       window.location.href = decodeURIComponent(callbackUrl);
     } catch (err) {
-      setError(err.response?.data?.error || "کد وارد شده اشتباه است.");
+      const message = err.response?.data?.error || "کد وارد شده اشتباه است.";
+      setError(message);
     } finally {
       setLoading(false);
     }
+  };
+
+  // Handle Resend OTP
+  const handleResendOtp = () => {
+    setOtp("");
+    setError("");
+    handleSendOtp(new Event('submit'));
   };
 
   const cardClass =
@@ -173,6 +196,7 @@ function AuthContent() {
                     }}
                     required
                     dir="ltr"
+                    disabled={loading || countdown > 0}
                   />
 
                   <p className="mt-2 text-xs text-neutral-500 in-[.dark]:text-neutral-400">
@@ -182,12 +206,19 @@ function AuthContent() {
 
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || countdown > 0}
                   className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary-hover px-5 py-3.5 font-bold text-white shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                 >
-                  {loading ? "در حال ارسال..." : "ارسال کد تأیید"}
-                  {!loading && <FiArrowRight className="rotate-180" />}
+                  {loading ? "در حال ارسال..." : countdown > 0 ? `صبر کنید (${countdown}s)` : "ارسال کد تأیید"}
+                  {!loading && countdown === 0 && <FiArrowRight className="rotate-180" />}
                 </button>
+
+                {/* Timer Info */}
+                {countdown > 0 && (
+                  <div className="text-center text-xs text-neutral-500 in-[.dark]:text-neutral-400">
+                    ⏱️ درخواست مجدد تا {Math.floor(countdown / 60)}:{(countdown % 60).toString().padStart(2, '0')} دقیقه دیگر
+                  </div>
+                )}
               </form>
             ) : (
               /* فرم کد OTP */
@@ -222,6 +253,7 @@ function AuthContent() {
                       }}
                       required
                       dir="ltr"
+                      disabled={loading}
                     />
                   </div>
                 </div>
@@ -235,12 +267,25 @@ function AuthContent() {
                   {!loading && <FiArrowRight className="rotate-180" />}
                 </button>
 
+                {/* Resend Button */}
+                <button
+                  type="button"
+                  onClick={handleResendOtp}
+                  disabled={countdown > 0 || loading}
+                  className="w-full rounded-xl py-2 text-center text-sm font-medium text-neutral-600 transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 in-[.dark]:text-neutral-400 in-[.dark]:hover:text-primary"
+                >
+                  {countdown > 0 
+                    ? `ارسال مجدد کد (${countdown}s)` 
+                    : "ارسال مجدد کد"}
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
                     setStep("phone");
                     setOtp("");
                     setError("");
+                    setCountdown(0);
                   }}
                   className="w-full rounded-xl py-2 text-center text-sm font-medium text-neutral-600 transition hover:text-primary in-[.dark]:text-neutral-400 in-[.dark]:hover:text-primary"
                 >

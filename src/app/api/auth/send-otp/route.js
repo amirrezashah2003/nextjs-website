@@ -12,7 +12,33 @@ export async function POST(request) {
       );
     }
 
-    const apiUrl = process.env.MELIPAYAMAK_OTP_URL || "xxxx "
+    // ⚡ چک کردن Rate Limiting
+    const existingOtp = await prisma.otp.findUnique({ where: { phone } });
+    
+    if (existingOtp) {
+      const now = new Date();
+      const timeSinceLastAttempt = now - new Date(existingOtp.lastAttemptAt);
+      const twoMinutesInMs = 2 * 60 * 1000;
+
+      // 🚫 اگر کمتر از 2 دقیقه از آخرین درخواست گذشته
+      if (timeSinceLastAttempt < twoMinutesInMs) {
+        const remainingSeconds = Math.ceil((twoMinutesInMs - timeSinceLastAttempt) / 1000);
+        return NextResponse.json(
+          { error: `لطفاً ${remainingSeconds} ثانیه دیگر صبر کنید.` },
+          { status: 429 }
+        );
+      }
+
+      // 🚫 اگر بیش از 5 بار تلاش کرده و هنوز منقضی نشده
+      if (existingOtp.attempts >= 5 && now < new Date(existingOtp.expiresAt)) {
+        return NextResponse.json(
+          { error: 'تعداد تلاش‌های شما به حد مجاز رسیده است. لطفاً بعداً تلاش کنید.' },
+          { status: 429 }
+        );
+      }
+    }
+
+    const apiUrl = process.env.MELIPAYAMAK_OTP_URL || "xxxx";
 
     if (!apiUrl) {
       console.error('MELIPAYAMAK_OTP_URL is not configured in environment variables.');
@@ -34,7 +60,6 @@ export async function POST(request) {
 
     const result = await smsResponse.json().catch(() => null);
 
-
     if (!smsResponse.ok || !result?.code) {
       console.error('Melipayamak OTP error response:', result);
       return NextResponse.json(
@@ -46,11 +71,22 @@ export async function POST(request) {
     const otpCode = String(result.code);
     const expiresAt = new Date(Date.now() + 2 * 60 * 1000); // انقضا تا ۲ دقیقه
 
-    // ذخیره یا آپدیت کد تولید شده توسط پنل در دیتابیس
+    // ✅ ذخیره یا آپدیت با Reset کردن attempts
     await prisma.otp.upsert({
       where: { phone },
-      update: { code: otpCode, expiresAt },
-      create: { phone, code: otpCode, expiresAt },
+      update: { 
+        code: otpCode, 
+        expiresAt,
+        attempts: 0,              // 🔄 Reset تعداد تلاش‌ها
+        lastAttemptAt: new Date() // 🕒 ثبت زمان ارسال جدید
+      },
+      create: { 
+        phone, 
+        code: otpCode, 
+        expiresAt,
+        attempts: 0,
+        lastAttemptAt: new Date()
+      },
     });
 
     return NextResponse.json(

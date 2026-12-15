@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-key";
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+  throw new Error("JWT_SECRET is not defined in environment variables");
+})();
 
 export async function middleware(request) {
   const token = request.cookies.get("token")?.value;
@@ -14,13 +16,12 @@ export async function middleware(request) {
     }
 
     try {
-      // تبدیل سکرت به Uint8Array برای jose
       const secret = new TextEncoder().encode(JWT_SECRET);
       const { payload } = await jwtVerify(token, secret);
 
       const userId = payload.userId || payload.id;
 
-      // بررسی ادمین بودن (تبدیل به عدد برای اطمینان از صحت نوع داده)
+      // بررسی ادمین بودن
       if (Number(userId) !== 1) {
         return NextResponse.redirect(new URL("/", request.url));
       }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import jwt from 'jsonwebtoken'; // یا ذخیره ساده شماره موبایل / توکن
+import jwt from 'jsonwebtoken';
 
 export async function POST(request) {
   try {
@@ -31,38 +31,53 @@ export async function POST(request) {
       );
     }
 
+    // 🚫 بررسی تعداد تلاش‌ها
+    if (otpRecord.attempts >= 5) {
+      return NextResponse.json(
+        { error: 'تعداد تلاش‌های شما به حد مجاز رسیده است. لطفاً کد جدید درخواست دهید.' },
+        { status: 429 }
+      );
+    }
+
     // بررسی صحت کد
     if (otpRecord.code !== code) {
+      // ❌ کد اشتباه است، attempts را افزایش می‌دهیم
+      await prisma.otp.update({
+        where: { phone },
+        data: { 
+          attempts: otpRecord.attempts + 1,
+          lastAttemptAt: new Date()
+        }
+      });
+
+      const remainingAttempts = 5 - (otpRecord.attempts + 1);
       return NextResponse.json(
-        { error: 'کد تایید اشتباه است.' },
+        { 
+          error: `کد تایید اشتباه است. ${remainingAttempts} تلاش باقی مانده.` 
+        },
         { status: 400 }
       );
     }
 
-
-
-
-
-
-
-
-
-    // کد درست است؛ حالا بررسی می‌کنیم آیا کاربر در جدول User وجود دارد یا خیر
+    // ✅ کد درست است؛ حالا بررسی می‌کنیم آیا کاربر در جدول User وجود دارد یا خیر
     let user = await prisma.user.findUnique({ where: { phone } });
 
     if (!user) {
       // اگر کاربر جدید بود، ثبت‌نامش می‌کنیم
-      user = await prisma.user.create({ data: {phone} });
+      user = await prisma.user.create({ data: { phone } });
     }
 
     // پاک کردن کد OTP استفاده‌شده
     await prisma.otp.delete({ where: { phone } });
 
-    // اینجا می‌توانید در صورت نیاز کوکی (Cookie) یا توکن JWT بسازید و ست کنید
-    // فعلاً اطلاعات کاربر را برمی‌گردانیم تا در فرانت‌اند استفاده کنید
-    const token = jwt.sign({ userId: user.id, phone: user.phone }, process.env.JWT_SECRET || 'super-secret-key', {
-      expiresIn: '7d',
-    });
+    // ✅ ساخت JWT Token
+    const token = jwt.sign(
+      { userId: user.id, phone: user.phone }, 
+      process.env.JWT_SECRET || (() => {
+        throw new Error("JWT_SECRET is not defined");
+      })(),
+      { expiresIn: '7d' }
+    );
 
     const response = NextResponse.json(
       { 
@@ -79,8 +94,9 @@ export async function POST(request) {
     response.cookies.set({
       name: 'token',
       value: token,
-      httpOnly: true, // امنیت بالا برای جلوگیری از دسترسی جاوااسکریپت سمت کلاینت
+      httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax', // 🔒 امنیت بیشتر
       path: '/',
       maxAge: 60 * 60 * 24 * 7, // ۷ روز
     });

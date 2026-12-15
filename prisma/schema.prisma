@@ -36,13 +36,16 @@ model User {
 }
 
 model Otp {
-  id        Int      @id @default(autoincrement())
-  phone     String   @unique
-  code      String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+  id            Int      @id @default(autoincrement())
+  phone         String   @unique
+  code          String
+  expiresAt     DateTime
+  attempts      Int      @default(0)        // تعداد دفعات تلاش اشتباه
+  lastAttemptAt DateTime @default(now())    // آخرین زمان تلاش
+  createdAt     DateTime @default(now())
+  
+  @@index([phone, expiresAt]) // برای بهینه‌سازی query های مربوط به OTP
 }
-
 // ==================== سبد خرید ====================
 
 model Cart {
