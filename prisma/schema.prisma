@@ -16,7 +16,8 @@ model Product {
   price    BigInt // دقت کن: موقع ارسال به فرانت، باید به String تبدیل شود
   info     String
   img      String
-
+  // اضافه شدن مشخصات فنی پویا (برای لپ‌تاپ شامل سی‌پی‌یو، رم، حافظه، گرافیک و غیره)
+  specs       Json?  
   cartItems  CartItem[]
   orderItems OrderItem[]
 }

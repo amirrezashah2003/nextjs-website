@@ -238,7 +238,7 @@ export default function HeaderDown() {
               transition-colors duration-200"
             >
               <a
-                href={`/products/${activeDesktopCategory.name}/${item2.name}`}
+                href={`/products?category=${activeDesktopCategory.name}&brand=${item2.name}`}
                 className="flex justify-between items-center w-full"
               >
                 <span className="flex items-center">
@@ -273,7 +273,7 @@ export default function HeaderDown() {
               transition-colors duration-200"
             >
               <a
-                href={`/products/${activeDesktopCategory.name}/${activeDesktopBrand.name}/${item3.name}`}
+                href={`/products?category=${activeDesktopCategory.name}&brand=${activeDesktopBrand.name}&model=${item3.name}`}
                 className="flex items-center justify-between w-full"
               >
                 <span className="flex items-center">
@@ -334,7 +334,7 @@ export default function HeaderDown() {
 
               {history.length === 2 && activeCategory && (
                 <a
-                  href={`/products/${activeCategory.name}`}
+                  href={`/products?category=${activeCategory.name}`}
                   className="mb-5 cursor-pointer inline-block border border-primary rounded-[7px] px-2 py-0.5"
                 >
                   نمایش تمامی محصولات
@@ -343,7 +343,7 @@ export default function HeaderDown() {
 
               {history.length === 3 && activeBrand && (
                 <a
-                  href={`/products/${activeCategory.name}/${activeBrand.name}`}
+                  href={`/products?category=${activeCategory.name}&brand=${activeBrand.name}`}
                   className="mb-5 cursor-pointer inline-block border border-primary rounded-[7px] px-2 py-0.5"
                 >
                   نمایش تمامی محصولات
@@ -366,14 +366,14 @@ export default function HeaderDown() {
                           goForward(item.label);
                         } else {
                           if (history.length === 2) {
-                            const finalUrl = `/products/${activeCategory.name}/${item.name}`;
+                            const finalUrl = `/products?category=${activeCategory.name}&brand=${item.name}`;
 
                             router.push(finalUrl);
                             setIsMenuOpen(false);
                           }
 
                           if (history.length === 3) {
-                            const finalUrl = `/products/${activeCategory.name}/${activeBrand.name}/${item.name}`;
+                            const finalUrl = `/products?category=${activeCategory.name}&brand=${activeBrand.name}&model=${item.name}`;
 
                             router.push(finalUrl);
                             setIsMenuOpen(false);
@@ -437,7 +437,7 @@ export default function HeaderDown() {
                         transition-colors duration-200"
                       >
                         <a
-                          href={`/products/${item.name}`}
+                          href={`/products?category=${item.name}`}
                           className="flex items-center justify-between w-full"
                         >
                           <span className="flex items-center">
