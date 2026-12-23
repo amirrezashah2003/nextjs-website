@@ -35,7 +35,10 @@ export default function ProductCarousel({ title, initialData = [] }) {
             
             <div className="relative group">
                 <Swiper
+                    dir="rtl"
                     modules={[Navigation]}
+                    speed={600}
+                    grabCursor={true}
                     onSwiper={(swiper) => {
                         swiperRef.current = swiper;
                         updateLockStatus(swiper);
@@ -99,7 +102,7 @@ export default function ProductCarousel({ title, initialData = [] }) {
                     <>
                         {/* دکمه اسلاید بعدی (سمت چپ در رابط RTL) */}
                         <button
-                            onClick={() => swiperRef.current?.slideNext()}
+                            onClick={() => swiperRef.current?.slideNext(600)}
                             className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300
                                 bg-[#0d0824]/80 hover:bg-violet-600 border border-violet-500/40 hover:border-violet-300 text-violet-200 hover:text-white shadow-[0_0_15px_rgba(139,92,246,0.3)]
                                 in-[.light]:bg-white/90 in-[.light]:hover:bg-violet-600 in-[.light]:border-violet-200 in-[.light]:text-violet-700 in-[.light]:hover:text-white in-[.light]:shadow-md"
@@ -110,7 +113,7 @@ export default function ProductCarousel({ title, initialData = [] }) {
 
                         {/* دکمه اسلاید قبلی (سمت راست در رابط RTL) */}
                         <button
-                            onClick={() => swiperRef.current?.slidePrev()} 
+                            onClick={() => swiperRef.current?.slidePrev(600)} 
                             className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300
                                 bg-[#0d0824]/80 hover:bg-violet-600 border border-violet-500/40 hover:border-violet-300 text-violet-200 hover:text-white shadow-[0_0_15px_rgba(139,92,246,0.3)]
                                 in-[.light]:bg-white/90 in-[.light]:hover:bg-violet-600 in-[.light]:border-violet-200 in-[.light]:text-violet-700 in-[.light]:hover:text-white in-[.light]:shadow-md"
