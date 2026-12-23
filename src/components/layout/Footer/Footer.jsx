@@ -7,8 +7,8 @@ function Footer() {
     <footer
       className="
         relative overflow-hidden
-        backdrop-blur-xl
-        bg-white/40 in-[.dark]:bg-[#0d0b14]/60
+        backdrop-blur-2xl
+        bg-white/55 in-[.dark]:bg-[#0d0b14]/70
         border-t border-white/60 in-[.dark]:border-white/10
         shadow-[0_-10px_35px_rgba(70,45,120,0.05),inset_0_1px_0_rgba(255,255,255,0.7)]
         in-[.dark]:shadow-[0_-10px_35px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]
@@ -21,7 +21,7 @@ function Footer() {
         className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/50 in-[.dark]:via-violet-400/30 to-transparent"
       />
 
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           
           {/* ستون اول: درباره ما */}
@@ -35,7 +35,7 @@ function Footer() {
                   className="object-contain p-1"
                 />
               </div> 
-              <h2 className="text-xl font-bold text-gray-900 in-[.dark]:text-white">
+              <h2 className="text-xl font-black tracking-tight text-gray-900 in-[.dark]:text-white">
                 فروشگاه امیررضا
               </h2>
             </div>

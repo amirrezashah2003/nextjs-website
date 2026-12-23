@@ -3,7 +3,7 @@ import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 
 export default function ProductCarouselSkeleton({ count = 4, className = "" }) {
     return (
-        <div className={`relative isolate my-16 rounded-2xl p-4 sm:p-6 backdrop-blur-2xl transition-colors duration-300 bg-[#080516]/10 border border-violet-500/30 shadow-[0_0_35px_-8px_rgba(139,92,246,0.35),inset_0_0_20px_-10px_rgba(139,92,246,0.2)] in-[.light]:bg-white/5 in-[.light]:border-violet-200 in-[.light]:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.1),0_0_15px_rgba(139,92,246,0.05)] ${className}`}>
+        <div className={`glass-surface carousel-surface carousel-glow relative isolate my-16 rounded-2xl p-4 sm:p-6 backdrop-blur-3xl transition-colors duration-300 bg-[#080516]/20 border border-violet-500/30 shadow-[0_0_35px_-8px_rgba(139,92,246,0.35),inset_0_0_20px_-10px_rgba(139,92,246,0.2)] in-[.light]:bg-white/5 in-[.light]:border-violet-200 in-[.light]:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.1),0_0_15px_rgba(139,92,246,0.05)] ${className}`}>
             {/* لایه نور افکتی محو پس‌زمینه */}
             <div
                 className="absolute -inset-1 -z-10 rounded-2xl blur-xl pointer-events-none transition-opacity duration-300 bg-gradient-to-r from-violet-600/20 via-fuchsia-600/10 to-violet-600/20 opacity-70 in-[.light]:from-violet-400/15 in-[.light]:via-purple-300/10 in-[.light]:to-violet-400/15 in-[.light]:opacity-80"

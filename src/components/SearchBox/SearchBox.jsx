@@ -46,12 +46,9 @@ function getMobileResultsClass() {
 }
 
 function formatPrice(price) {
-  try {
-    const exactPrice = typeof price === "bigint" ? price : BigInt(price ?? 0);
-    return `${new Intl.NumberFormat("fa-IR").format(exactPrice)} تومان`;
-  } catch {
-    return "قیمت نامشخص";
-  }
+  const numericPrice = Number(price);
+  if (!Number.isFinite(numericPrice)) return "قیمت نامشخص";
+  return `${new Intl.NumberFormat("fa-IR").format(numericPrice)} تومان`;
 }
 
 function SearchResults({
@@ -182,7 +179,7 @@ function DesktopSearch({ query, setQuery }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="جستجوی محصولات، برندها و دسته‌ها..."
-        className="w-full rounded-xl border border-gray-200 bg-bg-secondary py-2.5 pr-10 pl-10 text-sm text-gray-800 shadow-inner transition-all placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 in-[.dark]:border-gray-700/80 in-[.dark]:text-gray-200 [&::-webkit-search-cancel-button]:appearance-none"
+        className="w-full rounded-xl border border-gray-200 bg-bg-secondary py-2.5 pr-10 pl-10 text-sm text-gray-800 shadow-inner transition-all placeholder:text-gray-400 focus:border-primary focus:outline-none! focus:ring-2 focus:ring-primary/30 in-[.dark]:border-gray-700/80 in-[.dark]:text-gray-200 [&::-webkit-search-cancel-button]:appearance-none"
         autoComplete="off"
       />
       {query && (
@@ -360,7 +357,7 @@ export default function SearchBox() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="جستجوی محصولات..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pr-12 pl-12 text-base text-gray-800 shadow-inner placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 in-[.dark]:border-gray-700 in-[.dark]:bg-gray-800 in-[.dark]:text-gray-200"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pr-12 pl-12 text-base text-gray-800 shadow-inner placeholder:text-gray-400 focus:border-primary focus:outline-none!  in-[.dark]:border-gray-700 in-[.dark]:bg-gray-800 in-[.dark]:text-gray-200"
                 autoComplete="off"
               />
               <button

@@ -118,7 +118,7 @@ function AuthContent() {
   };
 
   const cardClass =
-    "relative w-full max-w-md overflow-hidden rounded-[2rem] border border-white/70 bg-white/65 p-6 shadow-[0_25px_80px_-35px_rgba(15,23,42,0.35)] backdrop-blur-2xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-900/65 in-[.dark]:shadow-black/40 sm:p-9";
+    "glass-surface animate-float-in relative w-full max-w-md rounded-[2rem] p-6 sm:p-9";
 
   const inputClass =
     "w-full rounded-2xl border border-white/70 bg-white/70 px-4 py-3.5 text-neutral-900 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/45 in-[.dark]:text-white in-[.dark]:placeholder:text-neutral-500";

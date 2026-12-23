@@ -65,7 +65,7 @@ async function SearchResultsContent({ searchParams }) {
   return (
     <div className="w-full space-y-6">
       {/* هدر شیشه‌ای نتایج */}
-      <div className="relative overflow-hidden rounded-2xl p-6 backdrop-blur-xl bg-white/35 in-[.dark]:bg-[#100b20]/45 border border-white/60 in-[.dark]:border-white/10 shadow-[0_8px_28px_rgba(70,45,120,0.08),inset_0_1px_0_rgba(255,255,255,0.75)] in-[.dark]:shadow-[0_10px_30px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.12)]">
+      <div className="glass-surface relative overflow-hidden rounded-[1.75rem] p-6">
         <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/60 to-transparent" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -120,7 +120,7 @@ async function SearchResultsContent({ searchParams }) {
 
 export default function SearchPage({ searchParams }) {
   return (
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="page-shell">
       <Suspense fallback={<ProductCardSkeleton count={12} />}>
         <SearchResultsContent searchParams={searchParams} />
       </Suspense>

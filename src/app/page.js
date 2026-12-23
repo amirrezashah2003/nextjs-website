@@ -66,13 +66,19 @@ export default function Home() {
       {/* ۱. بنر هیرو — منطبق بر ردیوس rounded-2xl کاروسل */}
             {/* ۱. بنر هیرو — ادغام عکس و متن با استفاده از Mask گرادینتی واقعی (بدون افکت تیره) */}
       <section className="relative isolate overflow-hidden rounded-2xl border transition-colors duration-300 backdrop-blur-2xl
-        border-violet-500/30 bg-[#080516]/30 shadow-[0_0_35px_-8px_rgba(139,92,246,0.35)]
-        in-[.light]:bg-white/45 in-[.light]:border-violet-200 in-[.light]:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.1)]"
+        border-violet-300/60 bg-white/35 shadow-[0_12px_40px_rgba(70,45,120,0.12),inset_0_1px_0_rgba(255,255,255,0.8)]
+        in-[.dark]:border-violet-500/30 in-[.dark]:bg-[#100b20]/45 in-[.dark]:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_28px_rgba(139,92,246,0.18),inset_0_1px_0_rgba(255,255,255,0.15)]"
       >
-        {/* هاله نئونی پس‌زمینه */}
+        {/* هاله‌ی نوری و گرادینت پس‌زمینه هماهنگ */}
         <div className="absolute -inset-1 -z-10 rounded-2xl blur-xl pointer-events-none transition-opacity duration-300
-          bg-gradient-to-r from-violet-600/25 via-fuchsia-600/15 to-violet-600/25 opacity-70
-          in-[.light]:from-violet-400/15 in-[.light]:via-purple-300/10 in-[.light]:to-violet-400/15 in-[.light]:opacity-80" 
+          bg-gradient-to-r from-violet-400/20 via-fuchsia-400/10 to-violet-400/20 opacity-80
+          in-[.dark]:from-violet-600/25 in-[.dark]:via-fuchsia-600/15 in-[.dark]:to-violet-600/25 in-[.dark]:opacity-70" 
+        />
+
+        {/* خط نوری ظریف بالای کانتینر */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/70 to-transparent"
         />
 
         {/* تصویر ریسپانسیو با ارتفاع متناسب با پایین‌تر آمدن متن */}
@@ -86,6 +92,7 @@ export default function Home() {
             alt="محصولات دیجیتال فروشگاه امیررضا"
             fill
             priority
+            quality={85}
             sizes="(max-width: 1024px) 100vw, 65vw"
             className="object-cover 
               object-top -translate-y-2
@@ -93,31 +100,31 @@ export default function Home() {
           />
         </div>
 
-        {/* محتوای متن و دکمه‌ها با فاصله بیشتر از بالا در موبایل */}
+        {/* محتوای متن و دکمه‌ها با فاصله مناسب */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 min-h-[560px] lg:min-h-[500px] items-center">
           <div className="lg:col-span-7 px-6 sm:px-10 pt-[260px] pb-12 sm:pt-[300px] sm:pb-14 lg:py-14 text-center lg:text-right">
             
             <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors mb-5 backdrop-blur-md
-              border border-violet-500/30 bg-violet-500/10 text-violet-100
-              in-[.light]:border-violet-200 in-[.light]:bg-violet-50 in-[.light]:text-violet-700 shadow-sm"
+              border border-violet-200 bg-violet-50 text-violet-700 shadow-sm
+              in-[.dark]:border-violet-500/30 in-[.dark]:bg-violet-500/10 in-[.dark]:text-violet-100"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-violet-600 in-[.dark]:bg-violet-500 animate-pulse" />
               مرجع تخصصی گجت‌ها و سیستم‌های پردازشی
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-[1.35] tracking-tight transition-colors
-              text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.15)]
-              in-[.light]:text-gray-900 in-[.light]:drop-shadow-none"
+              text-gray-900 drop-shadow-none
+              in-[.dark]:text-white in-[.dark]:drop-shadow-[0_0_12px_rgba(255,255,255,0.15)]"
             >
               دنیای دیجیتال،
-              <span className="block bg-gradient-to-l from-violet-400 via-fuchsia-400 to-indigo-300 bg-clip-text text-transparent in-[.light]:from-violet-700 in-[.light]:via-purple-600 in-[.light]:to-blue-600 mt-1">
+              <span className="block bg-gradient-to-l from-violet-700 via-purple-600 to-blue-600 bg-clip-text text-transparent in-[.dark]:from-violet-400 in-[.dark]:via-fuchsia-400 in-[.dark]:to-indigo-300 mt-1">
                 در یک نگاه حرفه‌ای
               </span>
             </h1>
 
             <p className="mt-4 text-sm sm:text-base leading-7 max-w-xl mx-auto lg:mx-0 transition-colors
-              text-gray-300
-              in-[.light]:text-gray-600"
+              text-gray-600
+              in-[.dark]:text-gray-300"
             >
               از لپ‌تاپ‌های قدرتمند و تبلت‌های کاربردی تا کنسول‌های بازی و گوشی‌های پرچمدار؛ همه را با بررسی دقیق، بهترین قیمت و گارانتی معتبر انتخاب کنید.
             </p>
@@ -134,10 +141,10 @@ export default function Home() {
               <Link
                 href="/products?category=laptop"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border backdrop-blur-md transition-all hover:-translate-y-0.5 text-sm font-bold text-center
-                  border-violet-500/30 bg-[#0d0922]/50 hover:bg-violet-600/20 text-gray-200
-                  in-[.light]:border-violet-200 in-[.light]:bg-white/80 in-[.light]:text-gray-800 in-[.light]:hover:bg-white"
+                  border-violet-200 bg-white/80 text-gray-800 hover:bg-white
+                  in-[.dark]:border-violet-500/30 in-[.dark]:bg-[#0d0922]/50 in-[.dark]:hover:bg-violet-600/20 in-[.dark]:text-gray-200"
               >
-                <FaLaptop className="text-violet-400 in-[.light]:text-violet-600" />
+                <FaLaptop className="text-violet-600 in-[.dark]:text-violet-400" />
                 <span>لپ‌تاپ‌های ویژه</span>
               </Link>
             </div>
@@ -148,12 +155,13 @@ export default function Home() {
 
 
 
+
       {/* ۲. بخش مزایا — rounded-xl هماهنگ با کارت‌های محصول */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         {benefits.map(({ icon: Icon, title, description }, idx) => (
           <div
             key={idx}
-            className="flex items-center gap-3.5 p-4 rounded-xl border backdrop-blur-xl transition-all duration-300
+            className="home-highlight flex items-center gap-3.5 p-4 rounded-xl border backdrop-blur-xl transition-all duration-300
               border-violet-500/20 bg-[#0d0922]/40 shadow-[0_0_15px_-5px_rgba(139,92,246,0.15)]
               in-[.light]:border-violet-100 in-[.light]:bg-white/50 in-[.light]:shadow-sm"
           >
@@ -176,7 +184,7 @@ export default function Home() {
       </section>
 
       {/* ۳. گرید دسته‌بندی‌ها — کانتینر rounded-2xl و کارت‌ها rounded-xl */}
-      <section className="relative isolate rounded-2xl p-4 sm:p-6 backdrop-blur-2xl transition-colors duration-300
+      <section className="home-section-surface relative isolate rounded-2xl p-4 sm:p-6 backdrop-blur-2xl transition-colors duration-300
         bg-[#080516]/10 border border-violet-500/30 shadow-[0_0_35px_-8px_rgba(139,92,246,0.35)]
         in-[.light]:bg-white/5 in-[.light]:border-violet-200 in-[.light]:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.1)]"
       >
@@ -201,7 +209,7 @@ export default function Home() {
             <Link
               key={title}
               href={href}
-              className="group relative isolate h-72 overflow-hidden rounded-xl border transition-all duration-300 hover:-translate-y-1 backdrop-blur-md
+              className="home-highlight group relative isolate h-72 overflow-hidden rounded-xl border transition-all duration-300 hover:-translate-y-1 backdrop-blur-md
                 border-violet-500/25 bg-[#0d0922]/45 shadow-[0_0_15px_-4px_rgba(139,92,246,0.2)] hover:border-violet-400 hover:shadow-[0_0_25px_-2px_rgba(168,85,247,0.45)]
                 in-[.light]:border-violet-100 in-[.light]:bg-white/40 in-[.light]:shadow-[0_4px_12px_rgba(0,0,0,0.03)] in-[.light]:hover:border-violet-300 in-[.light]:hover:shadow-[0_8px_25px_rgba(139,92,246,0.15)]"
             >

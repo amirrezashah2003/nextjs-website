@@ -15,6 +15,22 @@ import {
   HiOutlineLogin,
 } from "react-icons/hi";
 
+// استایل شیشه‌ای، مات و نئونی مطابق سکشن‌های قبلی پروژه
+const glassCard = `
+  relative isolate overflow-hidden rounded-2xl border transition-all duration-300 backdrop-blur-2xl
+  border-violet-300/60 bg-white/35 shadow-[0_12px_40px_rgba(70,45,120,0.10),inset_0_1px_0_rgba(255,255,255,0.8)]
+  in-[.dark]:border-violet-500/30 in-[.dark]:bg-[#100b20]/45 
+  in-[.dark]:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_28px_rgba(139,92,246,0.14),inset_0_1px_0_rgba(255,255,255,0.12)]
+`;
+
+// کامپوننت خط نوری بالای کارت‌ها
+const TopLightBorder = ({ opacity = "via-violet-400/70" }) => (
+  <div
+    aria-hidden="true"
+    className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${opacity} to-transparent`}
+  />
+);
+
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("info");
   const [loading, setLoading] = useState(true);
@@ -39,22 +55,19 @@ export default function ProfilePage() {
   });
   const [addingAddress, setAddingAddress] = useState(false);
 
-  const glassCard =
-    "rounded-3xl border border-white/70 bg-white/65 shadow-[0_20px_70px_-35px_rgba(15,23,42,0.28)] backdrop-blur-2xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-900/60 in-[.dark]:shadow-black/30";
-
   const inputClass =
-    "w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-neutral-900 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/40 in-[.dark]:text-neutral-100 in-[.dark]:placeholder:text-neutral-500";
+    "w-full rounded-xl border border-violet-500/20 bg-white/60 px-4 py-3 text-neutral-900 shadow-sm outline-none! transition placeholder:text-neutral-400 focus:border-violet-500/60 focus:ring-4 focus:ring-violet-500/15 in-[.dark]:border-white/10 in-[.dark]:bg-[#0c071a]/50 in-[.dark]:text-neutral-100 in-[.dark]:placeholder:text-neutral-500 backdrop-blur-md";
 
-  const secondaryText = "text-neutral-600 in-[.dark]:text-neutral-400";
+  const secondaryText = "text-gray-600 in-[.dark]:text-gray-300";
 
+  // رفع مشکل اسکرول افقی با اضافه کردن overflow-hidden به کانتینر نورها
   const decorativeBackground = (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl in-[.dark]:bg-sky-500/10" />
-      <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-indigo-300/25 blur-3xl in-[.dark]:bg-indigo-500/10" />
-      <div className="absolute left-1/3 top-1/3 h-64 w-64 rounded-full bg-violet-200/20 blur-3xl in-[.dark]:bg-violet-500/10" />
+      <div className="absolute -right-32 top-10 h-80 w-80 rounded-full bg-violet-600/15 blur-3xl in-[.dark]:bg-violet-600/20" />
+      <div className="absolute -left-36 top-[30rem] h-96 w-96 rounded-full bg-fuchsia-500/10 blur-3xl in-[.dark]:bg-fuchsia-600/15" />
     </div>
   );
 
@@ -163,27 +176,29 @@ export default function ProfilePage() {
   };
 
   const tabButtonClass = (isActive) =>
-    `flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-right font-medium transition duration-200 ${
+    `flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-right font-bold transition-all duration-200 ${
       isActive
-        ? "border-primary/30 bg-primary text-white shadow-lg shadow-primary/20"
-        : "border-white/60 bg-white/45 text-neutral-700 hover:-translate-y-0.5 hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
+        ? "border-violet-500/30 bg-violet-600 text-white shadow-[0_0_20px_rgba(139,92,246,0.35)]"
+        : "border-transparent bg-transparent text-gray-700 hover:bg-violet-500/10 hover:text-violet-600 in-[.dark]:text-gray-300 in-[.dark]:hover:bg-white/[0.06] in-[.dark]:hover:text-white"
     }`;
 
   if (loading) return <ProfilePageSkeleton />;
 
   if (notLoggedIn) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
+      <div className="relative isolate flex min-h-screen items-center justify-center px-4 py-8 transition-colors sm:px-6 sm:py-12">
         {decorativeBackground}
 
         <div
-          className={`${glassCard} relative w-full max-w-md p-8 text-center sm:p-10`}
+          className={`${glassCard} w-full max-w-md p-8 text-center sm:p-10`}
         >
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl border border-primary/20 bg-primary/10 text-4xl text-primary shadow-inner">
+          <TopLightBorder />
+
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-violet-500/20 bg-violet-500/10 text-4xl text-violet-600 in-[.dark]:text-violet-400">
             <HiOutlineUser />
           </div>
 
-          <p className="mb-2 text-sm font-semibold text-primary">
+          <p className="mb-2 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
             حساب کاربری
           </p>
           <h2 className="mb-3 text-2xl font-black">
@@ -195,7 +210,7 @@ export default function ProfilePage() {
 
           <Link
             href={`/auth?callback=${encodeURIComponent("/profile")}`}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 font-bold text-white! shadow-lg shadow-primary/25 transition hover:bg-primary-hover active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3.5 font-bold text-white! shadow-[0_0_20px_rgba(139,92,246,0.35)] transition hover:bg-violet-700 hover:-translate-y-0.5 active:scale-[0.98]"
           >
             <HiOutlineLogin className="text-xl" />
             ورود به حساب کاربری
@@ -206,15 +221,18 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
+    <div className="relative isolate min-h-screen px-4 py-8 text-gray-900 transition-colors sm:px-6 sm:py-12 in-[.dark]:text-gray-100">
       {decorativeBackground}
 
       <main className="relative mx-auto max-w-6xl">
+        {/* هدر بالای پروفایل */}
         <header
           className={`${glassCard} mb-7 flex flex-col items-center justify-between gap-5 p-5 sm:flex-row sm:p-7`}
         >
+          <TopLightBorder />
+
           <div className="flex w-full items-center gap-4 sm:w-auto">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 to-sky-400/10 text-2xl font-bold text-primary shadow-inner">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-violet-500/30 bg-violet-500/10 text-2xl font-black text-violet-600 in-[.dark]:text-violet-400">
               {userData?.name ? (
                 userData.name[0].toUpperCase()
               ) : (
@@ -223,7 +241,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="min-w-0">
-              <p className="mb-1 text-xs font-semibold text-primary">
+              <p className="mb-1 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
                 پنل کاربری
               </p>
               <h1 className="truncate text-xl font-black sm:text-2xl">
@@ -238,25 +256,29 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-500/10 in-[.dark]:text-red-400 sm:w-auto"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-500/10 in-[.dark]:text-red-400 sm:w-auto"
           >
             <HiOutlineLogout className="text-lg" />
             خروج از حساب
           </button>
         </header>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-7">
+        {/* بدنه و تب‌ها */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-7 items-start">
+          {/* منوی تب‌ها */}
           <nav
-            className={`${glassCard} h-fit space-y-2 p-3`}
+            className={`${glassCard} space-y-2 p-3`}
             aria-label="تب‌های حساب کاربری"
           >
+            <TopLightBorder />
+
             <button
               type="button"
               onClick={() => setActiveTab("info")}
               className={tabButtonClass(activeTab === "info")}
             >
-              <HiOutlineUser className="text-xl" />
-              اطلاعات حساب
+              <HiOutlineUser className="text-xl shrink-0" />
+              <span>اطلاعات حساب</span>
             </button>
 
             <button
@@ -264,7 +286,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab("orders")}
               className={tabButtonClass(activeTab === "orders")}
             >
-              <HiOutlineShoppingBag className="text-xl" />
+              <HiOutlineShoppingBag className="text-xl shrink-0" />
               <span>
                 سفارش‌های من ({userData?.orders?.length || 0})
               </span>
@@ -275,18 +297,21 @@ export default function ProfilePage() {
               onClick={() => setActiveTab("addresses")}
               className={tabButtonClass(activeTab === "addresses")}
             >
-              <HiOutlineLocationMarker className="text-xl" />
+              <HiOutlineLocationMarker className="text-xl shrink-0" />
               <span>
                 آدرس‌های ثبت‌شده ({userData?.addresses?.length || 0})
               </span>
             </button>
           </nav>
 
+          {/* محتوای تب فعال */}
           <section className={`${glassCard} min-w-0 p-5 sm:p-7 lg:col-span-3`}>
+            <TopLightBorder />
+
             {activeTab === "info" && (
               <div>
-                <div className="mb-6 border-b border-neutral-200/70 pb-5 in-[.dark]:border-white/10">
-                  <p className="mb-1 text-xs font-semibold text-primary">
+                <div className="mb-6 border-b border-violet-500/15 pb-5">
+                  <p className="mb-1 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
                     مشخصات شخصی
                   </p>
                   <h2 className="text-xl font-black">
@@ -299,7 +324,7 @@ export default function ProfilePage() {
                   className="max-w-xl space-y-5"
                 >
                   <div>
-                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                    <label className={`mb-2 block text-sm font-medium ${secondaryText}`}>
                       نام و نام خانوادگی
                     </label>
                     <input
@@ -313,7 +338,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div>
-                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                    <label className={`mb-2 block text-sm font-medium ${secondaryText}`}>
                       ایمیل (اختیاری)
                     </label>
                     <input
@@ -329,7 +354,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div>
-                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                    <label className={`mb-2 block text-sm font-medium ${secondaryText}`}>
                       کد ملی
                     </label>
                     <input
@@ -348,14 +373,14 @@ export default function ProfilePage() {
                   </div>
 
                   <div>
-                    <label className={`mb-2 block text-sm ${secondaryText}`}>
+                    <label className={`mb-2 block text-sm font-medium ${secondaryText}`}>
                       شماره موبایل (غیرقابل تغییر)
                     </label>
                     <input
                       type="text"
                       disabled
                       value={userData?.phone || ""}
-                      className="w-full cursor-not-allowed rounded-xl border border-neutral-200/70 bg-neutral-100/60 px-4 py-3 text-neutral-500 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.03] in-[.dark]:text-neutral-500"
+                      className="w-full cursor-not-allowed rounded-xl border border-violet-500/10 bg-white/20 px-4 py-3 text-gray-500 in-[.dark]:border-white/5 in-[.dark]:bg-white/[0.02]"
                       dir="ltr"
                     />
                   </div>
@@ -363,7 +388,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="w-full rounded-xl bg-primary px-5 py-3.5 font-bold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-52"
+                    className="w-full rounded-xl bg-violet-600 px-6 py-3.5 font-bold text-white shadow-[0_0_20px_rgba(139,92,246,0.35)] transition hover:bg-violet-700 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-52"
                   >
                     {saving ? "در حال ذخیره..." : "ذخیره تغییرات"}
                   </button>
@@ -373,8 +398,8 @@ export default function ProfilePage() {
 
             {activeTab === "orders" && (
               <div>
-                <div className="mb-6 border-b border-neutral-200/70 pb-5 in-[.dark]:border-white/10">
-                  <p className="mb-1 text-xs font-semibold text-primary">
+                <div className="mb-6 border-b border-violet-500/15 pb-5">
+                  <p className="mb-1 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
                     خریدهای شما
                   </p>
                   <h2 className="text-xl font-black">تاریخچه سفارش‌ها</h2>
@@ -382,9 +407,9 @@ export default function ProfilePage() {
 
                 {(userData?.orders?.length ?? 0) === 0 ? (
                   <div
-                    className={`rounded-2xl border border-dashed border-neutral-300/70 py-14 text-center in-[.dark]:border-white/10 ${secondaryText}`}
+                    className={`rounded-2xl border border-dashed border-violet-500/25 py-14 text-center in-[.dark]:border-violet-500/20 ${secondaryText}`}
                   >
-                    <HiOutlineShoppingBag className="mx-auto mb-3 text-5xl opacity-40" />
+                    <HiOutlineShoppingBag className="mx-auto mb-3 text-5xl opacity-40 text-violet-500" />
                     <p>هنوز سفارشی ثبت نکرده‌اید.</p>
                   </div>
                 ) : (
@@ -392,14 +417,15 @@ export default function ProfilePage() {
                     {userData?.orders?.map((order) => (
                       <article
                         key={order.id}
-                        className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-sm in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.035]"
+                        className={`${glassCard} p-5`}
                       >
-                        <div className="flex flex-col justify-between gap-3 border-b border-neutral-200/70 pb-4 text-sm in-[.dark]:border-white/10 sm:flex-row sm:items-center">
+                        <TopLightBorder opacity="via-violet-400/50" />
+                        <div className="flex flex-col justify-between gap-3 border-b border-violet-500/10 pb-4 text-sm sm:flex-row sm:items-center">
                           <div className="flex flex-wrap items-center gap-3">
-                            <span className="font-bold text-primary">
+                            <span className="font-black text-violet-600 in-[.dark]:text-violet-400">
                               سفارش #{order.id}
                             </span>
-                            <span className="text-neutral-300 in-[.dark]:text-neutral-600">
+                            <span className="text-gray-300 in-[.dark]:text-gray-700">
                               |
                             </span>
                             <span className={secondaryText}>
@@ -410,12 +436,12 @@ export default function ProfilePage() {
                           </div>
 
                           {order.status === "DELIVERED" ? (
-                            <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs text-primary">
+                            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-600 in-[.dark]:text-emerald-400 border border-emerald-500/20">
                               <HiOutlineCheckCircle />
                               تحویل داده شده
                             </span>
                           ) : (
-                            <span className="inline-flex w-fit items-center gap-1 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 in-[.dark]:text-amber-400">
+                            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 in-[.dark]:text-amber-400 border border-amber-500/20">
                               <HiOutlineClock />
                               در حال پردازش
                             </span>
@@ -423,14 +449,14 @@ export default function ProfilePage() {
                         </div>
 
                         <div className="flex flex-col justify-between gap-4 pt-4 sm:flex-row sm:items-center">
-                          <p className="text-sm leading-7 text-neutral-700 in-[.dark]:text-neutral-300">
-                            <span className="text-neutral-400 in-[.dark]:text-neutral-500">
+                          <p className="text-sm leading-7 text-gray-600 in-[.dark]:text-gray-300">
+                            <span className="text-gray-400 in-[.dark]:text-gray-500">
                               آدرس تحویل:{" "}
                             </span>
                             {order.addressText}
                           </p>
 
-                          <p className="shrink-0 font-bold text-primary">
+                          <p className="shrink-0 font-black text-violet-600 in-[.dark]:text-violet-400">
                             {Number(order.totalPrice).toLocaleString()} تومان
                           </p>
                         </div>
@@ -443,9 +469,9 @@ export default function ProfilePage() {
 
             {activeTab === "addresses" && (
               <div>
-                <div className="mb-6 flex flex-col justify-between gap-4 border-b border-neutral-200/70 pb-5 in-[.dark]:border-white/10 sm:flex-row sm:items-center">
+                <div className="mb-6 flex flex-col justify-between gap-4 border-b border-violet-500/15 pb-5 sm:flex-row sm:items-center">
                   <div>
-                    <p className="mb-1 text-xs font-semibold text-primary">
+                    <p className="mb-1 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
                       محل‌های دریافت سفارش
                     </p>
                     <h2 className="text-xl font-black">آدرس‌های ثبت‌شده</h2>
@@ -454,22 +480,23 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setShowAddressModal(true)}
-                    className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover"
+                    className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-[0_0_20px_rgba(139,92,246,0.35)] transition hover:bg-violet-700 hover:-translate-y-0.5"
                   >
                     + افزودن آدرس جدید
                   </button>
                 </div>
 
                 {showAddressModal && (
-                  <div className="mb-7 rounded-2xl border border-primary/15 bg-white/50 p-5 shadow-inner in-[.dark]:border-primary/20 in-[.dark]:bg-neutral-950/30 sm:p-6">
+                  <div className={`${glassCard} mb-7 p-5 sm:p-6 border-violet-400/40`}>
+                    <TopLightBorder />
                     <div className="mb-5 flex items-center justify-between gap-3">
-                      <h3 className="font-bold text-primary">
+                      <h3 className="font-bold text-violet-600 in-[.dark]:text-violet-400">
                         افزودن آدرس جدید
                       </h3>
                       <button
                         type="button"
                         onClick={() => setShowAddressModal(false)}
-                        className={`text-sm transition hover:text-primary ${secondaryText}`}
+                        className={`text-sm font-semibold transition hover:text-violet-600 ${secondaryText}`}
                       >
                         بستن
                       </button>
@@ -480,7 +507,7 @@ export default function ProfilePage() {
                       className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                     >
                       <div>
-                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                        <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
                           عنوان آدرس (مثلا منزل، محل کار)
                         </label>
                         <input
@@ -498,7 +525,7 @@ export default function ProfilePage() {
                       </div>
 
                       <div>
-                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                        <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
                           شهر
                         </label>
                         <input
@@ -517,7 +544,7 @@ export default function ProfilePage() {
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                        <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
                           آدرس دقیق (خیابان، پلاک، واحد)
                         </label>
                         <textarea
@@ -536,7 +563,7 @@ export default function ProfilePage() {
                       </div>
 
                       <div>
-                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                        <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
                           کد پستی (اختیاری)
                         </label>
                         <input
@@ -555,7 +582,7 @@ export default function ProfilePage() {
                       </div>
 
                       <div>
-                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                        <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
                           نام گیرنده (اختیاری)
                         </label>
                         <input
@@ -572,7 +599,7 @@ export default function ProfilePage() {
                       </div>
 
                       <div>
-                        <label className={`mb-2 block text-xs ${secondaryText}`}>
+                        <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
                           شماره تماس گیرنده
                         </label>
                         <input
@@ -594,7 +621,7 @@ export default function ProfilePage() {
                         <button
                           type="button"
                           onClick={() => setShowAddressModal(false)}
-                          className="rounded-xl border border-neutral-200/80 bg-white/50 px-4 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
+                          className="rounded-xl border border-violet-500/20 bg-white/40 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-white/70 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-gray-300 in-[.dark]:hover:bg-white/[0.08]"
                         >
                           انصراف
                         </button>
@@ -602,7 +629,7 @@ export default function ProfilePage() {
                         <button
                           type="submit"
                           disabled={addingAddress}
-                          className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white shadow-[0_0_20px_rgba(139,92,246,0.35)] transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {addingAddress ? "در حال ثبت..." : "ذخیره آدرس"}
                         </button>
@@ -613,9 +640,9 @@ export default function ProfilePage() {
 
                 {(userData?.addresses?.length ?? 0) === 0 ? (
                   <div
-                    className={`rounded-2xl border border-dashed border-neutral-300/70 py-14 text-center in-[.dark]:border-white/10 ${secondaryText}`}
+                    className={`rounded-2xl border border-dashed border-violet-500/25 py-14 text-center in-[.dark]:border-violet-500/20 ${secondaryText}`}
                   >
-                    <HiOutlineLocationMarker className="mx-auto mb-3 text-5xl opacity-40" />
+                    <HiOutlineLocationMarker className="mx-auto mb-3 text-5xl opacity-40 text-violet-500" />
                     <p>آدرسی ثبت نکرده‌اید.</p>
                   </div>
                 ) : (
@@ -623,18 +650,19 @@ export default function ProfilePage() {
                     {userData?.addresses?.map((addr) => (
                       <article
                         key={addr.id}
-                        className="rounded-2xl border border-white/70 bg-white/55 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.035]"
+                        className={`${glassCard} p-5 hover:border-violet-400/60 transition-all`}
                       >
+                        <TopLightBorder opacity="via-violet-400/50" />
                         <div className="mb-3 flex items-center justify-between gap-3">
-                          <span className="text-sm font-bold text-primary">
+                          <span className="text-sm font-black text-violet-600 in-[.dark]:text-violet-400">
                             {addr.title}
                           </span>
-                          <span className={`text-xs ${secondaryText}`}>
+                          <span className={`text-xs font-semibold ${secondaryText}`}>
                             {addr.city}
                           </span>
                         </div>
 
-                        <p className="text-sm leading-7 text-neutral-700 in-[.dark]:text-neutral-300">
+                        <p className="text-sm leading-7 text-gray-600 in-[.dark]:text-gray-300">
                           {addr.street}
                         </p>
 

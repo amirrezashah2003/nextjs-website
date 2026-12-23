@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function ProductCard({ product }) {
   return (
     <article
-      className="
+      className="animate-float-in
         group relative flex flex-col overflow-hidden rounded-2xl p-4
         backdrop-blur-xl
         bg-white/35 in-[.dark]:bg-[#100b20]/45
@@ -12,7 +12,7 @@ export default function ProductCard({ product }) {
         shadow-[0_8px_28px_rgba(70,45,120,0.08),inset_0_1px_0_rgba(255,255,255,0.75)]
         in-[.dark]:shadow-[0_10px_30px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.12)]
         transition-all duration-300 ease-out
-        hover:-translate-y-1
+        hover:-translate-y-2
         hover:border-violet-300/80 in-[.dark]:hover:border-violet-400/40
         hover:shadow-[0_16px_40px_rgba(124,58,237,0.16),inset_0_1px_0_rgba(255,255,255,0.85)]
         in-[.dark]:hover:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_22px_rgba(139,92,246,0.14),inset_0_1px_0_rgba(255,255,255,0.16)]
@@ -25,10 +25,14 @@ export default function ProductCard({ product }) {
       />
 
       {/* تصویر محصول */}
+      <div className="pointer-events-none absolute right-6 top-6 z-10 rounded-full border border-primary/15 bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary backdrop-blur-md">
+        {product.brand}
+      </div>
+
       <Link
         href={`/product/${product.id}`}
         aria-label={`مشاهده ${product.name}`}
-        className="
+          className="
           relative mb-4 block aspect-square w-full overflow-hidden rounded-xl
           bg-white/45 in-[.dark]:bg-black/20
           border border-white/60 in-[.dark]:border-white/10
@@ -50,7 +54,7 @@ export default function ProductCard({ product }) {
         <Link href={`/product/${product.id}`} className="rounded-sm">
           <h3
             className="
-              mb-3 line-clamp-2 text-sm font-semibold leading-relaxed
+              mb-3 line-clamp-2 text-sm font-bold leading-relaxed
               text-gray-800 in-[.dark]:text-gray-100
               transition-colors group-hover:text-violet-700
               in-[.dark]:group-hover:text-violet-300
@@ -77,7 +81,7 @@ export default function ProductCard({ product }) {
           border-violet-200/60 in-[.dark]:border-white/10 pt-4
         "
       >
-        <span className="text-sm font-bold text-violet-700 in-[.dark]:text-violet-300">
+        <span className="text-base font-black text-violet-700 in-[.dark]:text-violet-300">
           {new Intl.NumberFormat("fa-IR").format(product.price)}
           <span className="mr-1 text-[10px] font-normal text-gray-500 in-[.dark]:text-gray-400">
             تومان

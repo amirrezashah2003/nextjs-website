@@ -1,155 +1,181 @@
 // localhost:3000/product/[id]
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { FaShieldAlt, FaTruck, FaUndo, FaCheckCircle } from 'react-icons/fa';
+import { FaShieldAlt, FaTruck, FaUndo, FaCheckCircle } from "react-icons/fa";
 import { prisma } from "@/lib/prisma";
 import AddToCartSection from "@/components/AddToCartSection/AddToCartSection";
 
-async function getProductById(productId){
-    try{
-        const product = await prisma.product.findUnique({ where: { id: productId } });
-        if (!product) return null;
-        const finalProduct = { ...product, price: product.price?.toString() ?? "0" };
-        return finalProduct;
-    }
-    catch(error){
-        throw new Error("خطا در دریافت اطلاعات از سرور");
-    }
+async function getProductById(productId) {
+  try {
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+    });
+    if (!product) return null;
+    const finalProduct = {
+      ...product,
+      price: product.price?.toString() ?? "0",
+    };
+    return finalProduct;
+  } catch (error) {
+    throw new Error("خطا در دریافت اطلاعات از سرور");
+  }
 }
 
-export default async function ProductPage({ params }){
-    const { id } = await params;
-    const productId = Number(id);
+// استایل شیشه‌ای هماهنگ با سایر صفحات و سکشن‌های پروژه
+const glassCard = `
+  relative isolate overflow-hidden rounded-2xl border transition-all duration-300 backdrop-blur-2xl
+  border-violet-300/60 bg-white/35 shadow-[0_12px_40px_rgba(70,45,120,0.10),inset_0_1px_0_rgba(255,255,255,0.8)]
+  in-[.dark]:border-violet-500/30 in-[.dark]:bg-[#100b20]/45 
+  in-[.dark]:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_28px_rgba(139,92,246,0.14),inset_0_1px_0_rgba(255,255,255,0.12)]
+`;
 
-    // اعتبارسنجی آیدی
-    const isValidId = Number.isSafeInteger(productId) && productId >= 1;
-    if (!isValidId) {
-        notFound();
-    }
+// خط نور ظریف بالای کارت‌های شیشه‌ای
+const TopLightBorder = ({ opacity = "via-violet-400/70" }) => (
+  <div
+    aria-hidden="true"
+    className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${opacity} to-transparent`}
+  />
+);
 
-    const product = await getProductById(productId);
-    if(!product){
-        notFound();
-    }
+export default async function ProductPage({ params }) {
+  const { id } = await params;
+  const productId = Number(id);
 
-    // متغیرهای مشترک استایل شیشه‌ای هماهنگ با سایر صفحات
-    const glassCard =
-        "rounded-3xl border border-white/70 bg-white/65 shadow-[0_20px_70px_-35px_rgba(15,23,42,0.28)] backdrop-blur-2xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-900/60 in-[.dark]:shadow-black/30";
+  // اعتبارسنجی آیدی
+  const isValidId = Number.isSafeInteger(productId) && productId >= 1;
+  if (!isValidId) {
+    notFound();
+  }
 
-    const secondaryText = "text-neutral-600 in-[.dark]:text-neutral-400";
+  const product = await getProductById(productId);
+  if (!product) {
+    notFound();
+  }
 
-    const decorativeBackground = (
-        <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
+  const secondaryText = "text-neutral-600 in-[.dark]:text-neutral-300/80";
+
+  // افکت پس‌زمینه نئونی بنفش و فوشیا (مهارشده در overflow-hidden برای جلوگیری از اسکرول افقی)
+  const decorativeBackground = (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
+      <div className="absolute -right-32 top-10 h-80 w-80 rounded-full bg-violet-600/15 blur-3xl in-[.dark]:bg-violet-600/20" />
+      <div className="absolute -left-36 top-[28rem] h-96 w-96 rounded-full bg-fuchsia-500/10 blur-3xl in-[.dark]:bg-fuchsia-600/15" />
+    </div>
+  );
+
+  return (
+    <div className="relative isolate min-h-screen px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
+      {decorativeBackground}
+
+      <div className="relative mx-auto max-w-6xl">
+        {/* مسیر راهنما (Breadcrumb) */}
+        <nav
+          className={`text-sm ${secondaryText} mb-6 flex items-center gap-2 overflow-x-auto pb-1`}
         >
-            <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl in-[.dark]:bg-sky-500/10" />
-            <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-indigo-300/25 blur-3xl in-[.dark]:bg-indigo-500/10" />
-            <div className="absolute left-1/3 top-1/3 h-64 w-64 rounded-full bg-violet-200/20 blur-3xl in-[.dark]:bg-violet-500/10" />
-        </div>
-    );
+          <span>خانه</span> /
+          <span className="uppercase font-medium">{product.category}</span> /
+          <span className="uppercase font-medium">{product.brand}</span> /
+          <span className="text-violet-600 in-[.dark]:text-violet-400 font-semibold truncate">
+            {product.model}
+          </span>
+        </nav>
 
-    return (
-        <div className="relative min-h-screen overflow-hidden px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
-            {decorativeBackground}
+        {/* بدنه اصلی شیشه‌ای محصول */}
+        <div className={`${glassCard} p-6 sm:p-8 lg:p-10`}>
+          <TopLightBorder />
 
-            <div className="relative mx-auto max-w-6xl">
-                
-                {/* مسیر راهنما (Breadcrumb) */}
-                <nav className={`text-sm ${secondaryText} mb-6 flex items-center gap-2`}>
-                    <span>خانه</span> / 
-                    <span className="uppercase">{product.category}</span> / 
-                    <span className="uppercase">{product.brand}</span> / 
-                    <span className="text-neutral-900 in-[.dark]:text-white font-medium truncate">{product.model}</span>
-                </nav>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* ستون تصویر محصول و بنرها (۵ ستون) */}
+            <div className="flex flex-col gap-5 lg:col-span-5">
+              <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-violet-200/50 bg-white/40 shadow-inner backdrop-blur-md in-[.dark]:border-violet-500/20 in-[.dark]:bg-white/[0.03]">
+                <Image
+                  src={product.img}
+                  alt={product.name}
+                  fill
+                  priority
+                  className="object-contain p-6 transition-transform duration-500 hover:scale-105"
+                  sizes="(max-width: 768px) 100vw, 40vw"
+                />
+              </div>
 
-                {/* بدنه اصلی صفحه محصول با استایل Glassmorphic */}
-                <div className={`${glassCard} p-6 md:p-8`}>
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-                        
-                        {/* ستون اول: تصویر محصول (۵ ستون) */}
-                        <div className="lg:col-span-5 flex flex-col gap-4">
-                            <div className="relative w-full aspect-square bg-white/40 in-[.dark]:bg-neutral-950/40 rounded-2xl overflow-hidden border border-white/60 in-[.dark]:border-white/10 group shadow-inner">
-                                <Image
-                                    src={product.img}
-                                    alt={product.name}
-                                    fill
-                                    className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"
-                                    sizes="(max-width: 768px) 100vw, 40vw"
-                                />
-                            </div>
+              {/* بنرهای ویژگی‌های خرید */}
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-violet-200/50 bg-white/45 p-3 text-xs font-medium text-neutral-800 shadow-sm backdrop-blur-md in-[.dark]:border-white/[0.08] in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-200">
+                  <FaShieldAlt className="text-lg text-violet-500 in-[.dark]:text-violet-400" />
+                  <span>ضمانت اصالت</span>
+                </div>
+                <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-violet-200/50 bg-white/45 p-3 text-xs font-medium text-neutral-800 shadow-sm backdrop-blur-md in-[.dark]:border-white/[0.08] in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-200">
+                  <FaTruck className="text-lg text-violet-500 in-[.dark]:text-violet-400" />
+                  <span>ارسال سریع</span>
+                </div>
+                <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-violet-200/50 bg-white/45 p-3 text-xs font-medium text-neutral-800 shadow-sm backdrop-blur-md in-[.dark]:border-white/[0.08] in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-200">
+                  <FaUndo className="text-lg text-violet-500 in-[.dark]:text-violet-400" />
+                  <span>۷ روز ضمانت</span>
+                </div>
+              </div>
+            </div>
 
-                            {/* بنرهای ویژگی‌های خرید */}
-                            <div className="grid grid-cols-3 gap-2 pt-2 text-center">
-                                <div className="p-3 bg-white/40 in-[.dark]:bg-white/[0.03] border border-white/60 in-[.dark]:border-white/10 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-xs text-neutral-700 in-[.dark]:text-neutral-300 shadow-sm">
-                                    <FaShieldAlt className="text-primary text-lg" />
-                                    <span>ضمانت اصالت</span>
-                                </div>
-                                <div className="p-3 bg-white/40 in-[.dark]:bg-white/[0.03] border border-white/60 in-[.dark]:border-white/10 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-xs text-neutral-700 in-[.dark]:text-neutral-300 shadow-sm">
-                                    <FaTruck className="text-primary text-lg" />
-                                    <span>ارسال سریع</span>
-                                </div>
-                                <div className="p-3 bg-white/40 in-[.dark]:bg-white/[0.03] border border-white/60 in-[.dark]:border-white/10 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-xs text-neutral-700 in-[.dark]:text-neutral-300 shadow-sm">
-                                    <FaUndo className="text-primary text-lg" />
-                                    <span>۷ روز ضمانت بازگشت</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ستون دوم: اطلاعات و خرید (۷ ستون) */}
-                        <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-                            
-                            <div className="space-y-4">
-                                {/* برند و وضعیت موجودی */}
-                                <div className="flex items-center justify-between">
-                                    <span className="px-3 py-1.5 bg-primary/10 border border-primary/20 text-primary text-xs font-bold rounded-xl uppercase">
-                                        {product.brand}
-                                    </span>
-                                    <span className="flex items-center gap-1.5 text-emerald-600 in-[.dark]:text-emerald-400 text-xs font-semibold">
-                                        <FaCheckCircle /> موجود در انبار
-                                    </span>
-                                </div>
-
-                                {/* نام محصول */}
-                                <h1 className="text-xl md:text-2xl font-black text-neutral-900 in-[.dark]:text-white leading-relaxed">
-                                    {product.name}
-                                </h1>
-
-                                {/* اطلاعات فنی (info) */}
-                                {product.info && (
-                                    <p className={`text-sm ${secondaryText} bg-white/45 in-[.dark]:bg-neutral-950/40 p-4 rounded-2xl border border-white/60 in-[.dark]:border-white/10 font-mono shadow-inner`}>
-                                        {product.info}
-                                    </p>
-                                )}
-
-                                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/15 border border-primary/25 text-primary text-xs font-bold">
-                                    <span>همراه با ۱۸ ماه گارانتی رسمی</span>
-                                </div>
-                            </div>
-
-                            {/* بخش قیمت و عملیات خرید */}
-                            <div className="pt-6 border-t border-neutral-200/70 in-[.dark]:border-white/10 space-y-6">
-                                
-                                <div className="flex items-center justify-between">
-                                    <span className={`text-sm ${secondaryText}`}>قیمت نهایی:</span>
-                                    <div className="text-left">
-                                        <span className="text-2xl md:text-3xl font-black text-neutral-900 in-[.dark]:text-white">
-                                            {new Intl.NumberFormat("fa-IR").format(BigInt(product.price || 0))}
-                                        </span>
-                                        <span className={`text-xs ${secondaryText} mr-1`}>تومان</span>
-                                    </div>
-                                </div>
-
-                                {/* تعداد و دکمه سبد خرید */}
-                                <AddToCartSection product={product} />
-                            </div>
-
-                        </div>
-
-                    </div>
+            {/* ستون اطلاعات، قیمت و خرید (۷ ستون) */}
+            <div className="flex flex-col justify-between space-y-6 lg:col-span-7">
+              <div className="space-y-4">
+                {/* برند و وضعیت موجودی */}
+                <div className="flex items-center justify-between">
+                  <span className="rounded-xl border border-violet-500/25 bg-violet-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-violet-700 in-[.dark]:text-violet-300">
+                    {product.brand}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 in-[.dark]:text-emerald-400">
+                    <FaCheckCircle /> موجود در انبار
+                  </span>
                 </div>
 
+                {/* عنوان کالا */}
+                <h1 className="text-xl font-black leading-relaxed text-neutral-900 in-[.dark]:text-white sm:text-2xl">
+                  {product.name}
+                </h1>
+
+                {/* مشخصات / توضیحات کوتاه */}
+                {product.info && (
+                  <p
+                    className={`rounded-2xl border border-violet-200/50 bg-white/45 p-4 font-mono text-sm leading-relaxed shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md in-[.dark]:border-white/[0.08] in-[.dark]:bg-white/[0.04] in-[.dark]:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${secondaryText}`}
+                  >
+                    {product.info}
+                  </p>
+                )}
+
+                {/* بج گارانتی */}
+                <div className="inline-flex items-center gap-2 rounded-xl border border-violet-500/25 bg-violet-500/10 px-3.5 py-1.5 text-xs font-bold text-violet-700 in-[.dark]:text-violet-300">
+                  <FaShieldAlt className="text-violet-500 in-[.dark]:text-violet-400" />
+                  <span>همراه با ۱۸ ماه گارانتی رسمی شرکتی</span>
+                </div>
+              </div>
+
+              {/* بخش قیمت نهایی و دکمه‌های سفارش */}
+              <div className="space-y-6 border-t border-violet-500/15 pt-6">
+                <div className="flex items-center justify-between">
+                  <span className={`text-sm ${secondaryText}`}>
+                    قیمت نهایی:
+                  </span>
+                  <div className="text-left">
+                    <span className="text-2xl font-black text-neutral-900 in-[.dark]:text-white sm:text-3xl">
+                      {new Intl.NumberFormat("fa-IR").format(
+                        BigInt(product.price || 0)
+                      )}
+                    </span>
+                    <span className={`mr-1 text-xs ${secondaryText}`}>
+                      تومان
+                    </span>
+                  </div>
+                </div>
+
+                {/* کلاینت کامپوننت افزودن به سبد خرید */}
+                <AddToCartSection product={product} />
+              </div>
             </div>
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 }
