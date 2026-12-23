@@ -1,5 +1,8 @@
 @import "tailwindcss";
 :root {
+  --toast-bg: #171321;
+  --toast-text: #f5f1fa;
+  --toast-border: rgba(196, 181, 253, 0.28);
   /* Dark theme */
   --color-bg-primary: #0d0b14;
   --color-bg-secondary: #171321;
@@ -20,6 +23,9 @@
 }
 
 .light {
+  --toast-bg: #ffffff;
+  --toast-text: #211a2b;
+  --toast-border: rgba(124, 58, 237, 0.2);
   /* Light theme */
   --color-bg-primary: #f8f7fc;
   --color-bg-secondary: #efedf6;

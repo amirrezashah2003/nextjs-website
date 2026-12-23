@@ -46,9 +46,12 @@ function getMobileResultsClass() {
 }
 
 function formatPrice(price) {
-  const numericPrice = Number(price);
-  if (!Number.isFinite(numericPrice)) return "قیمت نامشخص";
-  return `${new Intl.NumberFormat("fa-IR").format(numericPrice)} تومان`;
+  try {
+    const exactPrice = typeof price === "bigint" ? price : BigInt(price ?? 0);
+    return `${new Intl.NumberFormat("fa-IR").format(exactPrice)} تومان`;
+  } catch {
+    return "قیمت نامشخص";
+  }
 }
 
 function SearchResults({

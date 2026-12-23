@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import jwt from 'jsonwebtoken';
+import { SignJWT } from 'jose';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { otpDigest } from '@/lib/otp';
 
 export async function POST(request) {
   try {
-    const { phone, code } = await request.json();
+    const { phone, code } = (await request.json().catch(() => null)) ?? {};
 
-    if (!phone || !code) {
+    if (typeof phone !== 'string' || !/^09\d{9}$/.test(phone) || typeof code !== 'string' || !/^\d{4,6}$/.test(code)) {
       return NextResponse.json(
         { error: 'شماره موبایل و کد تایید الزامی هستند.' },
         { status: 400 }
@@ -24,7 +26,8 @@ export async function POST(request) {
     }
 
     // بررسی انقضای کد
-    if (new Date() > new Date(otpRecord.expiresAt)) {
+    const now = new Date();
+    if (now > new Date(otpRecord.expiresAt)) {
       return NextResponse.json(
         { error: 'کد تایید منقضی شده است. لطفاً دوباره تلاش کنید.' },
         { status: 400 }
@@ -40,14 +43,17 @@ export async function POST(request) {
     }
 
     // بررسی صحت کد
-    if (otpRecord.code !== code) {
+    const secretValue = process.env.JWT_SECRET;
+    if (!secretValue || secretValue.length < 32) {
+      return NextResponse.json({ error: 'ورود موقتاً در دسترس نیست.' }, { status: 503 });
+    }
+    const digest = otpDigest(phone, code, secretValue);
+    const stored = Buffer.from(otpRecord.code);
+    if (stored.length !== digest.length || !timingSafeEqual(stored, Buffer.from(digest))) {
       // ❌ کد اشتباه است، attempts را افزایش می‌دهیم
-      await prisma.otp.update({
-        where: { phone },
-        data: { 
-          attempts: otpRecord.attempts + 1,
-          lastAttemptAt: new Date()
-        }
+      await prisma.otp.updateMany({
+        where: { phone, code: otpRecord.code, attempts: { lt: 5 }, expiresAt: { gt: now } },
+        data: { attempts: { increment: 1 }, lastAttemptAt: now },
       });
 
       const remainingAttempts = 5 - (otpRecord.attempts + 1);
@@ -59,25 +65,25 @@ export async function POST(request) {
       );
     }
 
-    // ✅ کد درست است؛ حالا بررسی می‌کنیم آیا کاربر در جدول User وجود دارد یا خیر
-    let user = await prisma.user.findUnique({ where: { phone } });
-
-    if (!user) {
-      // اگر کاربر جدید بود، ثبت‌نامش می‌کنیم
-      user = await prisma.user.create({ data: { phone } });
+    let user;
+    const consumedOtp = await prisma.$transaction(async (tx) => {
+      const consumed = await tx.otp.deleteMany({
+        where: { phone, code: digest, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+      });
+      if (consumed.count !== 1) return false;
+      user = await tx.user.upsert({ where: { phone }, update: {}, create: { phone } });
+      return true;
+    });
+    if (!consumedOtp) {
+      return NextResponse.json({ error: 'کد تایید منقضی یا قبلاً استفاده شده است.' }, { status: 400 });
     }
 
-    // پاک کردن کد OTP استفاده‌شده
-    await prisma.otp.delete({ where: { phone } });
-
-    // ✅ ساخت JWT Token
-    const token = jwt.sign(
-      { userId: user.id, phone: user.phone }, 
-      process.env.JWT_SECRET || (() => {
-        throw new Error("JWT_SECRET is not defined");
-      })(),
-      { expiresIn: '7d' }
-    );
+    const token = await new SignJWT({ userId: user.id, phone: user.phone })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setJti(randomUUID())
+      .setIssuedAt()
+      .setExpirationTime('7d')
+      .sign(new TextEncoder().encode(secretValue));
 
     const response = NextResponse.json(
       { 
@@ -104,7 +110,7 @@ export async function POST(request) {
     return response;
 
   } catch (error) {
-    console.error('Error verifying OTP:', error);
+    console.error('Error verifying OTP:', error.name);
     return NextResponse.json(
       { error: 'خطایی در سرور رخ داده است.' },
       { status: 500 }

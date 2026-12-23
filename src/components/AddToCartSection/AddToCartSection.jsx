@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { toast, Toaster } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import { FaShoppingCart, FaShareAlt } from 'react-icons/fa';
 import { useAddToCart } from "@/components/hooks/useCart";
+import { addToGuestCart } from "@/utils/guestCart";
 import { useUser } from "@/components/hooks/useUser";
 
 export default function AddToCartSection({ product }) {
     const [quantity, setQuantity] = useState(1);
 
-    const { userId } = useUser();
+    const { userId, isLoading } = useUser();
     const { mutate: addToCart, isPending: isAdding } = useAddToCart();
 
     const addToCartHandler = () => {
@@ -17,29 +18,14 @@ export default function AddToCartSection({ product }) {
 
         if (!userId) {
             try {
-                const existingCart = JSON.parse(localStorage.getItem("guest_cart")) || [];             
-                const existingIndex = existingCart.findIndex(item => item.productId === product.id);
-
-                if (existingIndex > -1) {
-                    existingCart[existingIndex].quantity += quantity;
-                } else {
-                    existingCart.push({
-                        productId: product.id,
-                        name: product.name,
-                        price: product.price,
-                        img: product.img,
-                        brand: product.brand,
-                        quantity: quantity
-                    });
+                if (!addToGuestCart(product, quantity)) {
+                    toast.error("سقف سبد خرید ۱۰۰ محصول و از هر محصول ۹۹ عدد است.");
+                    return;
                 }
-
-                localStorage.setItem("guest_cart", JSON.stringify(existingCart));
-                window.dispatchEvent(new Event("guest_cart_updated"));
-                
                 toast.success("محصول با موفقیت به سبد خرید مهمان اضافه شد!");
             } catch (error) {
                 console.error("Guest cart error:", error);
-                toast.error("خطایی در افزودن محصول رخ داد");
+                toast.error(err.response?.data?.error || "خطایی در افزودن محصول رخ داد");
             }
             return;
         }
@@ -73,7 +59,7 @@ export default function AddToCartSection({ product }) {
                     </button>
                     <span className="px-4 font-bold text-gray-900 in-[.dark]:text-white">{quantity}</span>
                     <button 
-                        onClick={() => setQuantity(prev => prev + 1)}
+                        onClick={() => setQuantity(prev => Math.min(99, prev + 1))}
                         className="px-4 py-3 text-gray-600 in-[.dark]:text-gray-300 hover:bg-gray-200 in-[.dark]:hover:bg-gray-700 transition-colors"
                     >
                         +
@@ -83,7 +69,7 @@ export default function AddToCartSection({ product }) {
                 {/* دکمه افزودن به سبد خرید */}
                 <button 
                     onClick={addToCartHandler}
-                    disabled={isAdding}
+                    disabled={isAdding || isLoading}
                     className="w-full flex-1 bg-primary hover:bg-primary-hover text-white font-bold h-[48px] sm:h-auto p-2  sm:py-4 sm:px-6 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                     {isAdding ? (

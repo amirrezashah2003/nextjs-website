@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FaBasketShopping } from "react-icons/fa6";
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import ThemeToggle from "@/components/Theme/ThemeToggle";
 import { useCart } from "@/components/hooks/useCart";
 import { usePathname } from "next/navigation";
@@ -29,25 +30,15 @@ function HeaderUp({ userPhone, userId }) {
   };
 
   useEffect(() => {
-    if (!userId) {
-      updateGuestCount();
-    }
     const handleGuestCartUpdate = () => updateGuestCount();
+    if (!userId) queueMicrotask(handleGuestCartUpdate);
     
-    // تابع برای هندل کردن تغییر وضعیت لاگین/خروج
-    const handleAuthStateChange = () => {
-      // اگر از Next.js router استفاده می‌کنید یا قابلیتی برای رفرش دیتای هدر دارید اینجا صدا بزنید
-      window.location.reload(); // یا تابع بررسی مجدد توکن/پروفایل در هدر
-    };
-
     window.addEventListener("guest_cart_updated", handleGuestCartUpdate);
     window.addEventListener("storage", handleGuestCartUpdate);
-    window.addEventListener("auth_state_changed", handleAuthStateChange); // 👈 اضافه شد
 
     return () => {
       window.removeEventListener("guest_cart_updated", handleGuestCartUpdate);
       window.removeEventListener("storage", handleGuestCartUpdate);
-      window.removeEventListener("auth_state_changed", handleAuthStateChange); // 👈 اضافه شد
     };
   }, [userId]);
 
@@ -94,8 +85,9 @@ function HeaderUp({ userPhone, userId }) {
                   </span>
                   <button
                     onClick={async () => {
-                      await fetch("/api/auth/logout", { method: "POST" });
-                      window.location.reload();
+                      const response = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+                      if (response?.ok) window.location.replace("/");
+                      else toast.error("خروج انجام نشد. دوباره تلاش کنید.");
                     }}
                     className="border border-red-200 in-[.dark]:border-red-900/50 text-red-600 in-[.dark]:text-red-400 hover:bg-red-50 in-[.dark]:hover:bg-red-950/30 rounded-lg px-3 py-1 inline-flex h-8 md:h-9 items-center transition-colors text-xs font-medium"
                   >

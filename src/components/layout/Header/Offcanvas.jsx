@@ -1,30 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { IoCloseOutline } from "react-icons/io5";
 
 export default function Offcanvas({ isOpen, onClose, children }) {
-  const [mounted, setMounted] = useState(false);
-  const [isRendered, setIsRendered] = useState(false);
+  const subscribe = () => () => {};
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const [isRendered, setIsRendered] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
-
-  // اطمینان از قرار داشتن در کلاینت (جلوگیری ۱۰۰٪ از ارور Hydration)
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // کنترل انیمیشن ورود و خروج نرم از راست به چپ
   useEffect(() => {
     if (isOpen) {
-      setIsRendered(true);
       // تاخیر کوچک برای اعمال ترنزیشن ورود در اولین فریم
-      const timer = setTimeout(() => setIsAnimating(true), 10);
+      const timer = setTimeout(() => {
+        setIsRendered(true);
+        setIsAnimating(true);
+      }, 10);
       return () => clearTimeout(timer);
     } else {
-      setIsAnimating(false);
       // صبر برای تمام شدن انیمیشن خروج (۳۰۰ میلی‌ثانیه) قبل از حذف از دام
-      const timer = setTimeout(() => setIsRendered(false), 300);
+      const timer = setTimeout(() => {
+        setIsAnimating(false);
+        setIsRendered(false);
+      }, 300);
       return () => clearTimeout(timer);
     }
   }, [isOpen]);

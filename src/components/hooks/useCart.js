@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCart, addToCart, removeFromCart, updateCartItem } from "@/components/api/services/cartService";
-import { getGuestCart } from "@/utils/guestCart";
 
 // ۱. هوک دریافت سبد خرید کاربر
 export const useCart = (userId) => {

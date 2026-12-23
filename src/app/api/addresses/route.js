@@ -1,36 +1,27 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
-
-const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-key"; 
-
-async function getAuthUser() {
-  try {
-    const cookieStore = await cookies();
-    const tokenCookie = cookieStore.get("token");
-    if (!tokenCookie) return null;
-    return jwt.verify(tokenCookie.value, JWT_SECRET);
-  } catch (error) {
-    return null;
-  }
-}
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 
 // ثبت آدرس جدید
 export async function POST(request) {
   try {
-    const auth = await getAuthUser();
-    if (!auth) {
+    const session = await getSession();
+    if (!session) {
       return NextResponse.json({ error: "لطفاً ابتدا وارد حساب کاربری خود شوید." }, { status: 401 });
     }
 
-    const userId = auth.userId || auth.id;
+    const userId = session.userId;
     const body = await request.json();
     const { title, city, street, postalCode, receiverName, receiverPhone } = body;
 
-    if (!city || !street) {
+    if (typeof city !== "string" || !city.trim() || city.length > 100 || typeof street !== "string" || !street.trim() || street.length > 500) {
       return NextResponse.json({ error: "شهر و خیابان الزامی هستند." }, { status: 400 });
+    }
+    if (postalCode && (typeof postalCode !== "string" || !/^\d{10}$/.test(postalCode))) {
+      return NextResponse.json({ error: "کد پستی معتبر نیست." }, { status: 400 });
+    }
+    if (receiverPhone && (typeof receiverPhone !== "string" || !/^09\d{9}$/.test(receiverPhone))) {
+      return NextResponse.json({ error: "شماره تماس گیرنده معتبر نیست." }, { status: 400 });
     }
 
     const newAddress = await prisma.address.create({

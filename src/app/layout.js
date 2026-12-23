@@ -24,7 +24,23 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col justify-between">
         <QueryProvider>
           <NextThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
-            <Toaster position="top-center" reverseOrder={false} />
+            <Toaster
+              position="top-center"
+              reverseOrder={false}
+              gutter={10}
+              toastOptions={{
+                duration: 3500,
+                style: {
+                  background: "var(--toast-bg)",
+                  color: "var(--toast-text)",
+                  border: "1px solid var(--toast-border)",
+                  borderRadius: "16px",
+                  direction: "rtl",
+                  fontFamily: "Vazirmatn, sans-serif",
+                  boxShadow: "0 14px 40px rgba(20, 12, 40, 0.18)",
+                },
+              }}
+            />
             <MainLayout>
              {children}
             </MainLayout>     

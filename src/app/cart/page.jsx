@@ -5,9 +5,10 @@ import Image from "next/image";
 import { FaTrashCan, FaPlus, FaMinus, FaArrowRight } from "react-icons/fa6";
 import { FaShoppingBag } from "react-icons/fa";
 import Styles from "./Cart.module.css";
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { useUser } from "@/components/hooks/useUser";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { toast } from "react-hot-toast";
 
 // استایل شیشه‌ای استاندارد هماهنگ با پروژه
 const glassCard =
@@ -17,6 +18,17 @@ const glassCard =
 
 const mutedText = "text-gray-600 in-[.dark]:text-gray-300";
 const subtleText = "text-gray-500 in-[.dark]:text-gray-400";
+const EMPTY_ITEMS = [];
+
+function MergeNotice() {
+  const mergeStatus = useSearchParams().get("merge");
+  if (!["partial", "failed"].includes(mergeStatus)) return null;
+  return (
+    <span role="status" className="text-sm text-amber-600">
+      {mergeStatus === "partial" ? "برخی اقلام به‌دلیل محدودیت تعداد یا نبود محصول منتقل نشدند." : "انتقال سبد مهمان انجام نشد."} اقلام منتقل‌نشده در این مرورگر باقی مانده‌اند.
+    </span>
+  );
+}
 
 export default function CartPage() {
   const pathname = usePathname();
@@ -28,10 +40,11 @@ export default function CartPage() {
   const removeFromCartMutation = useRemoveFromCart();
   const isUpdating = updateCartItemMutation.isPending || removeFromCartMutation.isPending;
   
-  const items = cart?.items || [];
+  const items = cart?.items ?? EMPTY_ITEMS;
   const subtotal = useMemo(() => {
-    return items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    return items.reduce((acc, item) => acc + BigInt(item.price || 0) * BigInt(item.quantity), 0n);
   }, [items]);
+  const formatMoney = (value) => new Intl.NumberFormat("fa-IR").format(value);
 
   const handleIncrease = (item) => {
     updateCartItemMutation.mutate({
@@ -79,7 +92,7 @@ export default function CartPage() {
           </h2>
           <Link
             href={`/auth?callback=${encodeURIComponent(pathname)}`}
-            className="w-full bg-primary text-white py-3.5 rounded-xl font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all"
+            className="w-full bg-primary text-white! py-3.5 rounded-xl font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all"
           >
             ورود به حساب کاربری
           </Link>
@@ -119,6 +132,7 @@ export default function CartPage() {
             <FaShoppingBag />
           </span>
           <span>سبد خرید شما</span>
+          <Suspense fallback={null}><MergeNotice /></Suspense>
         </h1>
 
         {items.length === 0 ? (
@@ -161,7 +175,7 @@ export default function CartPage() {
                   {/* اطلاعات محصول */}
                   <div className="flex-1 text-center sm:text-right">
                     <h3 className="text-base md:text-lg font-bold mb-1">{item.product.name}</h3>
-                    <p className="text-primary font-bold mb-2">{item.price.toLocaleString()} تومان</p>
+                    <p className="text-primary font-bold mb-2">{formatMoney(BigInt(item.price || 0))} تومان</p>
                     <p className={`text-xs ${subtleText}`}>کد محصول: {item.product.id}</p>
                   </div>
 
@@ -179,7 +193,7 @@ export default function CartPage() {
                       <span className="px-4 font-bold text-sm">{item.quantity}</span>
 
                       <button 
-                        disabled={isUpdating}
+                        disabled={isUpdating || item.quantity >= 99}
                         onClick={() => handleIncrease(item)}
                         className={`${Styles.quantityBtn} p-2.5 hover:bg-black/5 in-[.dark]:hover:bg-white/10 transition-colors`}
                       >
@@ -209,7 +223,7 @@ export default function CartPage() {
                 <div className="space-y-4 mb-6">
                   <div className={`flex justify-between text-sm ${mutedText}`}>
                     <span>جمع محصولات</span>
-                    <span className="font-semibold text-gray-900 in-[.dark]:text-gray-100">{subtotal.toLocaleString()} تومان</span>
+                    <span className="font-semibold text-gray-900 in-[.dark]:text-gray-100">{formatMoney(subtotal)} تومان</span>
                   </div>
                   <div className={`flex justify-between text-sm ${mutedText}`}>
                     <span>هزینه ارسال</span>
@@ -221,13 +235,13 @@ export default function CartPage() {
                   </div>
                   <div className="border-t border-black/5 in-[.dark]:border-white/5 pt-4 flex justify-between items-center">
                     <span className="font-bold">مجموع کل</span>
-                    <span className="text-xl font-black text-primary">{subtotal.toLocaleString()} تومان</span>
+                    <span className="text-xl font-black text-primary">{formatMoney(subtotal)} تومان</span>
                   </div>
                 </div>
 
                 <button 
                   className="w-full bg-primary text-white py-4 rounded-xl font-bold text-base shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 active:scale-95 transition-all"
-                  onClick={() => alert("در مرحله پرداخت قرار می‌گیرید...")}
+                  onClick={() => toast("این بخش در نسخه‌ی نمایشی فعال نیست.", { icon: "🛍️" })}
                 >
                   تایید و ادامه خرید
                 </button>

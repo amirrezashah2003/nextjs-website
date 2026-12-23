@@ -42,7 +42,7 @@ async function getSearchResults(searchParams) {
 
     const products = rawProducts.map((product) => ({
       ...product,
-      price: product.price ? Number(product.price) : 0,
+      price: product.price ? product.price.toString() : "0",
     }));
 
     return { products, totalProducts };

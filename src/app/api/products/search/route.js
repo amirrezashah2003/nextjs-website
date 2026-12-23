@@ -5,7 +5,10 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const query = (searchParams.get("q") || "").trim();
-    const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "6", 10), 1), 20);
+    const requestedLimit = Number.parseInt(searchParams.get("limit") || "6", 10);
+    const limit = Number.isFinite(requestedLimit)
+      ? Math.min(Math.max(requestedLimit, 1), 20)
+      : 6;
 
     if (!query || query.length < 2) {
       return NextResponse.json({ products: [], suggestions: [] }, { status: 200 });

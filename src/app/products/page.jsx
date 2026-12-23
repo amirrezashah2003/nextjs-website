@@ -243,7 +243,7 @@ async function getFilteredProducts(pageNumber, filters = {}) {
 
     const products = rawProducts.map((product) => ({
       ...product,
-      price: product.price ? Number(product.price) : 0,
+      price: product.price ? product.price.toString() : "0",
     }));
 
     const totalPages = Math.ceil(totalProducts / LIMIT) || 1;

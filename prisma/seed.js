@@ -7,14 +7,6 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Starting seeding process...');
 
-  // پاکسازی دیتابیس از داده‌های قبلی (اختیاری اما برای شروع تمیز بهتر است)
-  // توجه: ترتیب حذف باید برعکس ترتیب وارد کردن باشد
-  console.log('Cleaning up existing data...');
-  await prisma.cart.deleteMany();
-  await prisma.otp.deleteMany();
-  await prisma.product.deleteMany();
-  await prisma.user.deleteMany();
-
   // تابع کمکی برای خواندن فایل‌های JSON
   const readJson = (fileName) => {
     const filePath = path.join(__dirname, fileName);
@@ -30,7 +22,7 @@ async function main() {
   const users = readJson('user.json');
   for (const user of users) {
     await prisma.user.upsert({
-      where: { email: user.email || 'temp@email.com' }, // فرض بر این است که email یا id منحصر به فرد است
+      where: { phone: user.phone },
       update: {},
       create: user,
     });
@@ -47,18 +39,7 @@ async function main() {
     });
   }
 
-  // ۳. وارد کردن OTP ها
-  console.log('Seeding OTPs...');
-  const otps = readJson('otp.json');
-  for (const otp of otps) {
-    await prisma.otp.upsert({
-      where: { id: otp.id },
-      update: {},
-      create: otp,
-    });
-  }
-
-  // ۴. وارد کردن سبد خرید (Carts)
+  // ۳. وارد کردن سبد خرید (Carts)
   console.log('Seeding Carts...');
   const carts = readJson('cart.json');
   for (const cart of carts) {
@@ -69,6 +50,11 @@ async function main() {
     });
   }
 
+  const syncIds = fs.readFileSync(
+    path.join(__dirname, 'migrations/20261223130000_sync_imported_ids/migration.sql'),
+    'utf8'
+  );
+  await prisma.$executeRawUnsafe(syncIds);
   console.log('✅ Seeding completed successfully!');
 }
 

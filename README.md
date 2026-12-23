@@ -2,6 +2,13 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Use PostgreSQL and configure `DATABASE_URL`, `JWT_SECRET` (at least 32 random characters),
+`ADMIN_PHONE` and `MELIPAYAMAK_OTP_URL` (HTTPS) in the server environment.
+Run `npx prisma migrate deploy` and `npx prisma generate` before starting a new release.
+Only set `TRUST_PROXY=true` when the application is reachable exclusively through a trusted
+proxy that sets the last X-Forwarded-For entry to the client IP. Otherwise the SMS limit
+of 10 sends per 10 minutes is shared across clients. The per-phone cooldown is two minutes.
+
 First, run the development server:
 
 ```bash

@@ -1,28 +1,9 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
+import { prisma } from "@/lib/prisma";
+import { getAdminSession } from "@/lib/auth";
 
-const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-key";
-
-// تابع کمکی بررسی دسترسی ادمین (فقط آیدی 1)
 async function verifyAdmin() {
-  try {
-    const cookieStore = await cookies();
-    const tokenCookie = cookieStore.get("token");
-    if (!tokenCookie) return null;
-    
-    const decoded = jwt.verify(tokenCookie.value, JWT_SECRET);
-    const userId = decoded.userId || decoded.id;
-    
-    if (userId !== 1) return null;
-
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    return user;
-  } catch (error) {
-    return null;
-  }
+  return getAdminSession();
 }
 
 // GET: دریافت لیست محصولات برای ادمین
@@ -54,7 +35,10 @@ export async function POST(request) {
 
   try {
     const body = await request.json();
-    const { category, brand, model, name, price, info, img } = body;
+    const { category, brand, model, name, price, info, img, specs } = body;
+    if (![category, brand, model, name, info, img].every((value) => typeof value === "string") || !/^\d+$/.test(String(price))) {
+      return NextResponse.json({ error: "اطلاعات محصول معتبر نیست." }, { status: 400 });
+    }
 
     const newProduct = await prisma.product.create({
       data: {
@@ -65,6 +49,7 @@ export async function POST(request) {
         price: BigInt(price || 0),
         info,
         img,
+        specs: specs ?? undefined,
       },
     });
 
@@ -91,6 +76,9 @@ export async function PUT(request) {
 
     if (!id) {
       return NextResponse.json({ error: "شناسه محصول الزامی است." }, { status: 400 });
+    }
+    if (price !== undefined && !/^\d+$/.test(String(price))) {
+      return NextResponse.json({ error: "قیمت معتبر نیست." }, { status: 400 });
     }
 
     const updatedProduct = await prisma.product.update({
@@ -125,18 +113,24 @@ export async function DELETE(request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
+    const id = Number(searchParams.get("id"));
 
-    if (!id) {
+    if (!Number.isInteger(id) || id < 1) {
       return NextResponse.json({ error: "شناسه محصول الزامی است." }, { status: 400 });
     }
 
-    await prisma.product.delete({
-      where: { id: Number(id) },
+    const deleted = await prisma.product.deleteMany({
+      where: { id, orderItems: { none: {} } },
     });
+    if (!deleted.count) {
+      return NextResponse.json({ error: "محصول پیدا نشد یا در سفارش ثبت شده است." }, { status: 409 });
+    }
 
     return NextResponse.json({ success: true, message: "محصول با موفقیت حذف شد." });
   } catch (error) {
+    if (error.code === "P2003" || error.message?.includes("OrderItem_productId_fkey")) {
+      return NextResponse.json({ error: "این محصول در سفارش ثبت شده و قابل حذف نیست." }, { status: 409 });
+    }
     console.error("DELETE PRODUCT ERROR:", error);
     return NextResponse.json({ error: "خطا در حذف محصول" }, { status: 500 });
   }

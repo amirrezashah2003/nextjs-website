@@ -1,36 +1,27 @@
-// src/utils/guestCart.js
-
-export const getGuestCart = () => {
-  if (typeof window === 'undefined') return [];
+export function getGuestCart() {
+  if (typeof window === "undefined") return [];
   try {
-    const cart = localStorage.getItem('guest_cart');
-    return cart ? JSON.parse(cart) : [];
+    const items = JSON.parse(localStorage.getItem("guest_cart") || "[]");
+    if (!Array.isArray(items)) return [];
+    return items.filter(item => Number.isInteger(item?.productId) && item.productId > 0 &&
+      Number.isInteger(item.quantity) && item.quantity > 0);
   } catch {
     return [];
   }
-};
+}
 
-export const addToGuestCart = (product, quantity = 1) => {
-  const cart = getGuestCart();
-  const existingIndex = cart.findIndex((item) => item.productId === product.id);
+export function saveGuestCart(items) {
+  if (items.length) localStorage.setItem("guest_cart", JSON.stringify(items));
+  else localStorage.removeItem("guest_cart");
+  window.dispatchEvent(new Event("guest_cart_updated"));
+}
 
-  if (existingIndex > -1) {
-    cart[existingIndex].quantity += quantity;
-  } else {
-    cart.push({
-      productId: product.id,
-      product: product, // اطلاعات کامل محصول برای نمایش در صفحه سبد خرید
-      quantity: quantity,
-    });
-  }
-
-  localStorage.setItem('guest_cart', JSON.stringify(cart));
-  // ایجاد یک ایونت کاستوم برای آپدیت لحظه‌ای هدر در همان تب
-  window.dispatchEvent(new Event('guestCartUpdated'));
-};
-
-export const clearGuestCart = () => {
-  if (typeof window === 'undefined') return;
-  localStorage.removeItem('guest_cart');
-  window.dispatchEvent(new Event('guestCartUpdated'));
-};
+export function addToGuestCart(product, quantity = 1) {
+  const items = getGuestCart();
+  const current = items.find(item => item.productId === product.id);
+  if ((current?.quantity ?? 0) + quantity > 99 || (!current && items.length >= 100)) return false;
+  if (current) current.quantity += quantity;
+  else items.push({ productId: product.id, name: product.name, img: product.img, price: String(product.price), quantity });
+  saveGuestCart(items);
+  return true;
+}

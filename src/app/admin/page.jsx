@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import {
@@ -35,6 +36,7 @@ export default function AdminPage() {
 
   const [originalProductForm, setOriginalProductForm] = useState(null);
   const [originalUserForm, setOriginalUserForm] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const queryClient = useQueryClient();
 
@@ -324,9 +326,11 @@ export default function AdminPage() {
                         className="transition hover:bg-white/45 in-[.dark]:hover:bg-white/[0.04]"
                       >
                         <td className="px-4 py-3">
-                          <img
+                          <Image
                             src={product.img || "/placeholder.png"}
                             alt={product.name}
+                            width={48}
+                            height={48}
                             className="h-12 w-12 rounded-xl border border-white/70 object-cover shadow-sm in-[.dark]:border-white/10"
                           />
                         </td>
@@ -341,7 +345,7 @@ export default function AdminPage() {
                           {product.brand}
                         </td>
                         <td className="px-4 py-3 font-medium">
-                          {Number(product.price).toLocaleString()}
+                          {new Intl.NumberFormat("fa-IR").format(BigInt(product.price || 0))}
                         </td>
 
                         <td className="px-4 py-3 text-center">
@@ -357,15 +361,7 @@ export default function AdminPage() {
 
                             <button
                               type="button"
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    "آیا از حذف این محصول اطمینان دارید؟"
-                                  )
-                                ) {
-                                  deleteProductMutation.mutate(product.id);
-                                }
-                              }}
+                              onClick={() => setPendingDelete({ type: "product", id: product.id })}
                               className={`${actionButtonClass} bg-red-500/10 text-red-600 hover:bg-red-500/15 in-[.dark]:text-red-400`}
                               title="حذف"
                             >
@@ -430,9 +426,9 @@ export default function AdminPage() {
                         className="transition hover:bg-white/45 in-[.dark]:hover:bg-white/[0.04]"
                       >
                         <td className="px-4 py-3 font-mono">
-                          {user.id === 1 ? (
+                          {user.isAdmin ? (
                             <span className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-bold text-white shadow-sm">
-                              ادمین کل (#1)
+                              ادمین کل (#{user.id})
                             </span>
                           ) : (
                             `#${user.id}`
@@ -444,16 +440,17 @@ export default function AdminPage() {
                         </td>
                         <td className="px-4 py-3 font-mono">{user.phone}</td>
                         <td className="px-4 py-3">
-                          {user.addresses?.length || 0}
+                          {user._count?.addresses || 0}
                         </td>
                         <td className="px-4 py-3">
-                          {user.orders?.length || 0}
+                          {user._count?.orders || 0}
                         </td>
 
                         <td className="px-4 py-3 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
                               type="button"
+                              disabled={user.isAdmin}
                               onClick={() => handleOpenEditUser(user)}
                               className={`${actionButtonClass} bg-blue-500/10 text-blue-600 hover:bg-blue-500/15 in-[.dark]:text-blue-400`}
                               title="ویرایش کاربر"
@@ -461,24 +458,15 @@ export default function AdminPage() {
                               <FiEdit2 size={16} />
                             </button>
 
-                            {user.id !== 1 && (
-                              <button
+                            <button
                                 type="button"
-                                onClick={() => {
-                                  if (
-                                    confirm(
-                                      "آیا از حذف این کاربر اطمینان دارید؟"
-                                    )
-                                  ) {
-                                    deleteUserMutation.mutate(user.id);
-                                  }
-                                }}
+                                disabled={user.isAdmin}
+                                onClick={() => setPendingDelete({ type: "user", id: user.id })}
                                 className={`${actionButtonClass} bg-red-500/10 text-red-600 hover:bg-red-500/15 in-[.dark]:text-red-400`}
                                 title="حذف کاربر"
                               >
                                 <FiTrash2 size={16} />
-                              </button>
-                            )}
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -737,6 +725,38 @@ export default function AdminPage() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {pendingDelete && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-neutral-950/45 p-4 backdrop-blur-sm" role="presentation">
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            className={`${glassCard} w-full max-w-sm p-6`}
+          >
+            <h2 id="delete-dialog-title" className="text-lg font-bold">تأیید حذف</h2>
+            <p className={`mt-2 text-sm leading-7 ${secondaryText}`}>
+              {pendingDelete.type === "product" ? "از حذف این محصول مطمئن هستید؟" : "از حذف این کاربر مطمئن هستید؟"}
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button type="button" onClick={() => setPendingDelete(null)} className="rounded-xl border border-white/60 bg-white/50 px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]">
+                انصراف
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (pendingDelete.type === "product") deleteProductMutation.mutate(pendingDelete.id);
+                  else deleteUserMutation.mutate(pendingDelete.id);
+                  setPendingDelete(null);
+                }}
+                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+              >
+                حذف
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>

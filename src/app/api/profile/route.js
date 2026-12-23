@@ -1,36 +1,16 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
-
-const prisma = new PrismaClient();
-// دقیقاً همان کلید پیش‌فرضی که در روت verify استفاده کرده‌اید
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-key"; 
-
-async function getAuthUser() {
-  try {
-    const cookieStore = await cookies();
-    const tokenCookie = cookieStore.get("token");
-    
-    if (!tokenCookie) return null;
-    
-    const decoded = jwt.verify(tokenCookie.value, JWT_SECRET);
-    return decoded; // شامل userId و phone
-  } catch (error) {
-    console.error("Auth verification error:", error.message);
-    return null;
-  }
-}
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 
 // 1. دریافت اطلاعات کامل پروفایل (اطلاعات حساب، سفارش‌ها، آدرس‌ها)
 export async function GET(request) {
   try {
-    const auth = await getAuthUser();
-    if (!auth) {
+    const session = await getSession();
+    if (!session) {
       return NextResponse.json({ error: "لطفاً ابتدا وارد حساب کاربری خود شوید." }, { status: 401 });
     }
 
-    const userId = auth.userId || auth.id;
+    const userId = session.userId;
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -70,14 +50,23 @@ export async function GET(request) {
 // 2. ویرایش اطلاعات حساب کاربری
 export async function PUT(request) {
   try {
-    const auth = await getAuthUser();
-    if (!auth) {
+    const session = await getSession();
+    if (!session) {
       return NextResponse.json({ error: "لطفاً ابتدا وارد حساب کاربری خود شوید." }, { status: 401 });
     }
 
-    const userId = auth.userId || auth.id;
+    const userId = session.userId;
     const body = await request.json();
     const { name, email, nationalId } = body;
+    if (name !== undefined && name !== null && (typeof name !== "string" || name.length > 100)) {
+      return NextResponse.json({ error: "نام معتبر نیست." }, { status: 400 });
+    }
+    if (email && (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      return NextResponse.json({ error: "ایمیل معتبر نیست." }, { status: 400 });
+    }
+    if (nationalId && (typeof nationalId !== "string" || !/^\d{10}$/.test(nationalId))) {
+      return NextResponse.json({ error: "کد ملی معتبر نیست." }, { status: 400 });
+    }
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },

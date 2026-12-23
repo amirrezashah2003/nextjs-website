@@ -4,6 +4,8 @@ import { useState, useEffect, Suspense } from "react";
 import axios from "axios";
 import { useSearchParams } from "next/navigation";
 import { FiArrowRight, FiLock, FiPhone, FiShield } from "react-icons/fi";
+import { getGuestCart, saveGuestCart } from "@/utils/guestCart";
+import { toast } from "react-hot-toast";
 
 function AuthContent() {
   const [step, setStep] = useState("phone"); // 'phone' یا 'otp'
@@ -14,7 +16,8 @@ function AuthContent() {
   const [countdown, setCountdown] = useState(0);
 
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callback") || "/";
+  const requestedCallback = searchParams.get("callback") || "/";
+
 
   // ⏱️ Countdown Timer
   useEffect(() => {
@@ -67,40 +70,38 @@ function AuthContent() {
     setError("");
 
     try {
-      const response = await axios.post("/api/auth/verify-otp", {
+      await axios.post("/api/auth/verify-otp", {
         phone,
         code: otp,
       });
 
-      // انتقال سبد خرید مهمان به حساب کاربر
-      const guestCart = JSON.parse(
-        localStorage.getItem("guest_cart") || "[]"
-      );
-
-      if (guestCart.length > 0) {
+      const guestCart = getGuestCart();
+      if (guestCart.length) {
         try {
-          const userId = response.data?.user?.id || response.data?.userId;
-          const token =
-            response.data?.token || response.data?.accessToken;
-
-          await axios.post(
-            "/api/carts/merge",
-            {
-              items: guestCart,
-              userId,
-              token,
-            },
-            { withCredentials: true }
-          );
-
-          localStorage.removeItem("guest_cart");
-        } catch (syncErr) {
-          console.error("Failed to sync guest cart on login:", syncErr);
+          const items = guestCart.map(({ productId, quantity }) => ({ productId, quantity }));
+          const { data } = await axios.post("/api/carts/merge", { items });
+          saveGuestCart(guestCart.filter((_, index) => data.skipped.includes(index)));
+          if (data.skipped.length) {
+            window.location.replace("/cart?merge=partial");
+            return;
+          }
+        } catch {
+          window.location.replace("/cart?merge=failed");
+          return;
         }
       }
 
-      window.alert("خوش آمدید");
-      window.location.href = decodeURIComponent(callbackUrl);
+      let destination = "/";
+      try {
+        const url = new URL(requestedCallback, window.location.origin);
+        if (requestedCallback.startsWith("/") && url.origin === window.location.origin) {
+          destination = url.href;
+        }
+      } catch {
+        destination = "/";
+      }
+      toast.success("خوش آمدید");
+      window.location.replace(destination);
     } catch (err) {
       const message = err.response?.data?.error || "کد وارد شده اشتباه است.";
       setError(message);

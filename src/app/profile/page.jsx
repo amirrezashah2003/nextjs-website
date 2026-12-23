@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import Link from "next/link";
 import ProfilePageSkeleton from "@/components/ProfilePageSkeleton/ProfilePageSkeleton";
 import {
@@ -95,7 +95,8 @@ export default function ProfilePage() {
   };
 
   useEffect(() => {
-    fetchProfile();
+    const timer = setTimeout(fetchProfile, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleUpdateProfile = async (e) => {
@@ -155,11 +156,9 @@ export default function ProfilePage() {
         { withCredentials: true }
       );
 
-      toast.success("از حساب خارج شدید");
-      window.dispatchEvent(new Event("auth_state_changed"));
-      window.location.href = "/";
-    } catch (err) {
-      window.location.href = "/";
+      window.location.replace("/");
+    } catch {
+      toast.error("خروج انجام نشد. دوباره تلاش کنید.");
     }
   };
 
@@ -170,14 +169,11 @@ export default function ProfilePage() {
         : "border-white/60 bg-white/45 text-neutral-700 hover:-translate-y-0.5 hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
     }`;
 
-  if (loading) {
-    <ProfilePageSkeleton />
-  }
+  if (loading) return <ProfilePageSkeleton />;
 
   if (notLoggedIn) {
     return (
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
-        <Toaster position="top-center" />
         {decorativeBackground}
 
         <div
@@ -199,7 +195,7 @@ export default function ProfilePage() {
 
           <Link
             href={`/auth?callback=${encodeURIComponent("/profile")}`}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 font-bold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-hover active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 font-bold text-white! shadow-lg shadow-primary/25 transition hover:bg-primary-hover active:scale-[0.98]"
           >
             <HiOutlineLogin className="text-xl" />
             ورود به حساب کاربری
@@ -211,15 +207,6 @@ export default function ProfilePage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          className:
-            "!rounded-2xl !border !border-white/60 !bg-white/85 !text-neutral-800 !shadow-xl !backdrop-blur-xl in-[.dark]:!border-white/10 in-[.dark]:!bg-neutral-900/90 in-[.dark]:!text-neutral-100",
-          duration: 3500,
-        }}
-      />
-
       {decorativeBackground}
 
       <main className="relative mx-auto max-w-6xl">

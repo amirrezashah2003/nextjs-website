@@ -14,8 +14,6 @@ import MegaMenu from "./MegaMenu.jsx";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 
 const menuData = {
   main: [
@@ -98,7 +96,7 @@ const menuData = {
   ],
 };
 
-export default function HeaderDown() {
+export default function HeaderDown({ isAdmin }) {
   const router = useRouter();
 
   // -------------------------------
@@ -120,27 +118,6 @@ export default function HeaderDown() {
       setHistory(history.slice(0, -1));
     }
   };
-
-  // -------------------------------
-  // اطلاعات پروفایل کاربر
-  // -------------------------------
-
-  const { data: profileData } = useQuery({
-    queryKey: ["user-profile"],
-
-    queryFn: async () => {
-      try {
-        const res = await axios.get("/api/profile");
-        return res.data.user;
-      } catch {
-        return null;
-      }
-    },
-
-    staleTime: 1000 * 60 * 5,
-  });
-
-  const isAdmin = profileData?.id === 1;
 
   // -------------------------------
   // تشخیص مسیر منوی موبایل

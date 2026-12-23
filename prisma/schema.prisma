@@ -36,6 +36,13 @@ model User {
   addresses Address[] 
 }
 
+model RevokedSession {
+  tokenHash String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
 model Otp {
   id            Int      @id @default(autoincrement())
   phone         String   @unique
@@ -46,6 +53,15 @@ model Otp {
   createdAt     DateTime @default(now())
   
   @@index([phone, expiresAt]) // برای بهینه‌سازی query های مربوط به OTP
+}
+
+model OtpSendAttempt {
+  id        Int      @id @default(autoincrement())
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
 }
 // ==================== سبد خرید ====================
 
@@ -77,7 +93,7 @@ model CartItem {
 model Order {
   id          Int         @id @default(autoincrement())
   userId      Int
-  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   totalPrice  BigInt      
   status      String      @default("PENDING") 
   addressText String      
@@ -92,7 +108,7 @@ model OrderItem {
   orderId   Int
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId Int
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
   quantity  Int
   price     BigInt   
 }

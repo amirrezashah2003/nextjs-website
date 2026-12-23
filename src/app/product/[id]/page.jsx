@@ -9,7 +9,7 @@ async function getProductById(productId){
     try{
         const product = await prisma.product.findUnique({ where: { id: productId } });
         if (!product) return null;
-        const finalProduct = { ...product, price: Number(product.price) };
+        const finalProduct = { ...product, price: product.price?.toString() ?? "0" };
         return finalProduct;
     }
     catch(error){
@@ -22,7 +22,7 @@ export default async function ProductPage({ params }){
     const productId = Number(id);
 
     // اعتبارسنجی آیدی
-    const isValidId = !isNaN(productId) && productId >= 1 && productId <= 100;
+    const isValidId = Number.isSafeInteger(productId) && productId >= 1;
     if (!isValidId) {
         notFound();
     }
@@ -134,7 +134,7 @@ export default async function ProductPage({ params }){
                                     <span className={`text-sm ${secondaryText}`}>قیمت نهایی:</span>
                                     <div className="text-left">
                                         <span className="text-2xl md:text-3xl font-black text-neutral-900 in-[.dark]:text-white">
-                                            {product.price ? product.price.toLocaleString() : '۰'}
+                                            {new Intl.NumberFormat("fa-IR").format(BigInt(product.price || 0))}
                                         </span>
                                         <span className={`text-xs ${secondaryText} mr-1`}>تومان</span>
                                     </div>
