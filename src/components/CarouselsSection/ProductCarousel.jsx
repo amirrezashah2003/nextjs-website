@@ -12,17 +12,19 @@ export default function ProductCarousel({ title, initialData = [] }) {
     const swiperRef = useRef(null);
     const [isLocked, setIsLocked] = useState(false);
 
-    const updateLockStatus = (swiper) => {
-        setIsLocked(swiper.isLocked);
-    };
-
     return (
-        /* کانتینر اصلی: مات، شفاف و هماهنگ با استایل سکشن دسته‌بندی‌ها */
-        <div className="home-section-surface relative isolate my-16 rounded-2xl p-4 sm:p-6 backdrop-blur-2xl transition-colors duration-300
-            bg-[#080516]/10 border border-violet-500/30 shadow-[0_0_35px_-8px_rgba(139,92,246,0.35)]
-            in-[.light]:bg-white/5 in-[.light]:border-violet-200 in-[.light]:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.1)]"
+        /* کانتینر اصلی شیشه‌ای با افکت نئونی */
+        <div className="relative isolate my-16 rounded-2xl p-4 sm:p-6 backdrop-blur-2xl transition-colors duration-300
+            bg-[#080516]/10 border border-violet-500/30 shadow-[0_0_35px_-8px_rgba(139,92,246,0.35),inset_0_0_20px_-10px_rgba(139,92,246,0.2)]
+            in-[.light]:bg-white/5 in-[.light]:border-violet-200 in-[.light]:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.1),0_0_15px_rgba(139,92,246,0.05)]"
         >
-            {/* تیتر بخش با نشانگر نوری هماهنگ با سکشن */}
+            {/* لایه نور افکتی محو پس‌زمینه (Ambient Glow) */}
+            <div className="absolute -inset-1 -z-10 rounded-2xl blur-xl pointer-events-none transition-opacity duration-300
+                bg-gradient-to-r from-violet-600/20 via-fuchsia-600/10 to-violet-600/20 opacity-70
+                in-[.light]:from-violet-400/15 in-[.light]:via-purple-300/10 in-[.light]:to-violet-400/15 in-[.light]:opacity-80" 
+            />
+
+            {/* تیتر بخش با نشانگر نوری */}
             <div className="flex items-center gap-3 mb-6">
                 <span className="w-1.5 h-6 rounded-full bg-violet-600 in-[.light]:bg-violet-500 shadow-[0_0_12px_#a855f7]" />
                 <h2 className="text-xl sm:text-2xl font-bold tracking-wide transition-colors
@@ -35,21 +37,24 @@ export default function ProductCarousel({ title, initialData = [] }) {
             
             <div className="relative group">
                 <Swiper
-                    dir="rtl"
                     modules={[Navigation]}
-                    speed={600}
+                    speed={450}
                     grabCursor={true}
+                    watchOverflow={true}
+                    resistance={true}
+                    resistanceRatio={0.85}
+                    touchReleaseOnEdges={true}
                     onSwiper={(swiper) => {
                         swiperRef.current = swiper;
-                        updateLockStatus(swiper);
+                        setIsLocked(swiper.isLocked);
                     }}
-                    onResize={updateLockStatus}
-                    onSlideChange={updateLockStatus}
-                    watchOverflow={true}
+                    onResize={(swiper) => {
+                        setIsLocked(swiper.isLocked);
+                    }}
+                    slidesPerView={1} // در موبایل دقیقاً یک محصول کامل
                     spaceBetween={16}
-                    slidesPerView={1}
                     breakpoints={{
-                        500: { slidesPerView: 2, spaceBetween: 16 },
+                        520: { slidesPerView: 2, spaceBetween: 16 },
                         768: { slidesPerView: 3, spaceBetween: 18 },
                         1024: { slidesPerView: 4, spaceBetween: 18 },
                     }}
@@ -58,7 +63,7 @@ export default function ProductCarousel({ title, initialData = [] }) {
                     {initialData.map((product) => (
                         <SwiperSlide key={product.id}>
                             <div className="interactive-lift flex h-84 flex-col justify-between rounded-2xl p-4 transition-all duration-300 backdrop-blur-md hover:-translate-y-1
-                                bg-[#0d0922]/45 border border-violet-500/25 shadow-[0_0_15px_-4px_rgba(139,92,246,0.2)] hover:border-violet-400 hover:shadow-[0_0_25px_-2px_rgba(168,85,247,0.45)]
+                                bg-[#0d0922]/45 border border-violet-500/25 shadow-[0_0_15px_-4px_rgba(139,92,246,0.2),inset_0_0_12px_-5px_rgba(139,92,246,0.15)] hover:border-violet-400 hover:shadow-[0_0_25px_-2px_rgba(168,85,247,0.45)]
                                 in-[.light]:bg-white/40 in-[.light]:border-violet-100 in-[.light]:shadow-[0_4px_12px_rgba(0,0,0,0.03)] in-[.light]:hover:border-violet-300 in-[.light]:hover:shadow-[0_8px_25px_rgba(139,92,246,0.15)]"
                             >
                                 <div className="relative w-full h-44 md:h-48 overflow-hidden rounded-lg flex items-center justify-center p-2 transition-colors
@@ -97,12 +102,12 @@ export default function ProductCarousel({ title, initialData = [] }) {
                     ))}
                 </Swiper>
 
-                {/* دکمه‌های ناوبری فقط زمانی که اسلایدر قفل نباشد */}
+                {/* دکمه‌های ناوبری فقط زمانی که تعداد اسلایدها بیشتر از ظرفیت نمایش باشد */}
                 {!isLocked && initialData.length > 1 && (
                     <>
-                        {/* دکمه اسلاید بعدی (سمت چپ در رابط RTL) */}
+                        {/* دکمه سمت چپ */}
                         <button
-                            onClick={() => swiperRef.current?.slideNext(600)}
+                            onClick={() => swiperRef.current?.slideNext()}
                             className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300
                                 bg-[#0d0824]/80 hover:bg-violet-600 border border-violet-500/40 hover:border-violet-300 text-violet-200 hover:text-white shadow-[0_0_15px_rgba(139,92,246,0.3)]
                                 in-[.light]:bg-white/90 in-[.light]:hover:bg-violet-600 in-[.light]:border-violet-200 in-[.light]:text-violet-700 in-[.light]:hover:text-white in-[.light]:shadow-md"
@@ -111,9 +116,9 @@ export default function ProductCarousel({ title, initialData = [] }) {
                             <IoChevronBack size={20} />
                         </button>
 
-                        {/* دکمه اسلاید قبلی (سمت راست در رابط RTL) */}
+                        {/* دکمه سمت راست */}
                         <button
-                            onClick={() => swiperRef.current?.slidePrev(600)} 
+                            onClick={() => swiperRef.current?.slidePrev()} 
                             className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300
                                 bg-[#0d0824]/80 hover:bg-violet-600 border border-violet-500/40 hover:border-violet-300 text-violet-200 hover:text-white shadow-[0_0_15px_rgba(139,92,246,0.3)]
                                 in-[.light]:bg-white/90 in-[.light]:hover:bg-violet-600 in-[.light]:border-violet-200 in-[.light]:text-violet-700 in-[.light]:hover:text-white in-[.light]:shadow-md"
