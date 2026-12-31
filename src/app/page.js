@@ -15,10 +15,51 @@ import {
 import CarouselsSection from "@/components/CarouselsSection/CarouselsSection";
 import ProductCarouselSkeleton from "@/components/CarouselsSection/productCarouselSkeleton";
 
+// تنظیمات حرفه‌ای متادیتا برای صفحه اصلی (SEO & Social Cards)
 export const metadata = {
-  title: "فروشگاه امیررضا | مرجع تخصصی لپ‌تاپ، موبایل، تبلت و کنسول بازی",
-  description: "خرید آنلاین انواع لپ‌تاپ، موبایل، تبلت و کنسول‌های بازی با بهترین قیمت و ضمانت اصالت.",
-  keywords: ["خرید لپ تاپ", "موبایل", "تبلت", "کنسول بازی", "فروشگاه آنلاین"],
+  // با absolute از دو بار افتادن عنوان فروشگاه به خاطر قالب layout جلوگیری می‌کنیم
+  title: {
+    absolute: "فروشگاه آنلاین امیررضا | خرید تخصصی لپ‌تاپ، موبایل، تبلت و کنسول بازی",
+  },
+  description:
+    "مرجع تخصصی خرید آنلاین لپ‌تاپ‌های گیمینگ و مهندسی، گوشی‌های هوشمند پرچمدار، تبلت و کنسول‌های بازی با گارانتی معتبر، ارسال فوری به سراسر کشور و ضمانت اصالت کالا.",
+  keywords: [
+    "خرید لپ تاپ گیمینگ",
+    "قیمت لپ تاپ ایسوس",
+    "خرید گوشی موبایل",
+    "قیمت تبلت سامسونگ و اپل",
+    "خرید کنسول بازی ps5",
+    "خرید ایکس باکس",
+    "فروشگاه آنلاین کالای دیجیتال",
+    "فروشگاه امیررضا",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "فروشگاه آنلاین امیررضا | مرجع تخصصی کالای دیجیتال",
+    description:
+      "جدیدترین لپ‌تاپ‌های گیمینگ، موبایل، تبلت و کنسول‌های نسل جدید را با تضمین اصالت و بهترین قیمت بازار آنلاین سفارش دهید.",
+    url: "/",
+    siteName: "فروشگاه دیجیتال امیررضا",
+    locale: "fa_IR",
+    type: "website",
+    images: [
+      {
+        url: "/images/home/hero-main.webp",
+        width: 1200,
+        height: 630,
+        alt: "محصولات دیجیتال و لپ‌تاپ‌های فروشگاه امیررضا",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "فروشگاه آنلاین امیررضا | مرجع تخصصی کالای دیجیتال",
+    description:
+      "خرید آنلاین لپ‌تاپ، گوشی، تبلت و کنسول بازی با گارانتی شرکتی و ارسال به سراسر ایران.",
+    images: ["/images/home/hero-main.webp"],
+  },
 };
 
 const categories = [
@@ -63,8 +104,7 @@ export default function Home() {
   return (
     <main dir="rtl" className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
       
-      {/* ۱. بنر هیرو — منطبق بر ردیوس rounded-2xl کاروسل */}
-            {/* ۱. بنر هیرو — ادغام عکس و متن با استفاده از Mask گرادینتی واقعی (بدون افکت تیره) */}
+      {/* ۱. بنر هیرو — ادغام عکس و متن با استفاده از Mask گرادینتی واقعی */}
       <section className="relative isolate overflow-hidden rounded-2xl border transition-colors duration-300 backdrop-blur-2xl
         border-violet-300/60 bg-white/35 shadow-[0_12px_40px_rgba(70,45,120,0.12),inset_0_1px_0_rgba(255,255,255,0.8)]
         in-[.dark]:border-violet-500/30 in-[.dark]:bg-[#100b20]/45 in-[.dark]:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_28px_rgba(139,92,246,0.18),inset_0_1px_0_rgba(255,255,255,0.15)]"
@@ -153,10 +193,7 @@ export default function Home() {
         </div>
       </section>
 
-
-
-
-      {/* ۲. بخش مزایا — rounded-xl هماهنگ با کارت‌های محصول */}
+      {/* ۲. بخش مزایا */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         {benefits.map(({ icon: Icon, title, description }, idx) => (
           <div
@@ -183,7 +220,7 @@ export default function Home() {
         ))}
       </section>
 
-      {/* ۳. گرید دسته‌بندی‌ها — کانتینر rounded-2xl و کارت‌ها rounded-xl */}
+      {/* ۳. گرید دسته‌بندی‌ها */}
       <section className="home-section-surface relative isolate rounded-2xl p-4 sm:p-6 backdrop-blur-2xl transition-colors duration-300
         bg-[#080516]/10 border border-violet-500/30 shadow-[0_0_35px_-8px_rgba(139,92,246,0.35)]
         in-[.light]:bg-white/5 in-[.light]:border-violet-200 in-[.light]:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.1)]"
@@ -221,14 +258,10 @@ export default function Home() {
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
 
-              {/* لایه گرادینت:
-                  در تم لایت: کاملاً بیرنگ (عکس دقیقاً خود واقعیش نمایش داده میشه)
-                  در تم دارک: گرادینت تیره بلک/وایولت با محو شدن به بالا جهت خوانایی متن و هماهنگی نئونی */}
               <div className="absolute inset-0 z-10 pointer-events-none transition-colors duration-300
                 in-[.dark]:bg-gradient-to-t in-[.dark]:from-[#070414] in-[.dark]:via-[#070414]/75 in-[.dark]:to-transparent" 
               />
               
-              {/* بخش مشخصات و متن روی کارت */}
               <div className="absolute inset-x-0 bottom-0 z-20 p-4 flex flex-col justify-end
                 in-[.light]:bg-gradient-to-t in-[.light]:from-white/95 in-[.light]:via-white/75 in-[.light]:to-transparent in-[.light]:pt-10"
               >
@@ -258,7 +291,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ۴. کاروسل محصولات (بدون تغییر لاجیک و همراه اسکلتون) */}
+      {/* ۴. کاروسل محصولات */}
       <section className="space-y-6">
         <Suspense fallback={<ProductCarouselSkeleton />}>
           <CarouselsSection />

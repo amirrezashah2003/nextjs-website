@@ -1,27 +1,110 @@
 // localhost:3000/product/[id]
+import { cache } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { FaShieldAlt, FaTruck, FaUndo, FaCheckCircle } from "react-icons/fa";
 import { prisma } from "@/lib/prisma";
 import AddToCartSection from "@/components/AddToCartSection/AddToCartSection";
 
-async function getProductById(productId) {
+// دیکشنری نام دسته‌ها برای سئو
+const CATEGORY_NAMES = {
+  laptop: "لپ‌تاپ",
+  mobile: "گوشی موبایل",
+  tablet: "تبلت",
+  console: "کنسول بازی",
+};
+
+// بهینه‌سازی دیتابیس: جلوگیری از واکشی تکراری داده بین generateMetadata و کامپوننت صفحه
+const getProductById = cache(async (productId) => {
   try {
     const product = await prisma.product.findUnique({
       where: { id: productId },
     });
     if (!product) return null;
-    const finalProduct = {
+    return {
       ...product,
       price: product.price?.toString() ?? "0",
     };
-    return finalProduct;
   } catch (error) {
-    throw new Error("خطا در دریافت اطلاعات از سرور");
+    console.error("Database query error:", error);
+    return null;
   }
+});
+
+// تولید متاتگ‌های کاملاً حرفه‌ای و سئو محور برای تک محصول
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const productId = Number(id);
+
+  if (!Number.isSafeInteger(productId) || productId < 1) {
+    return {
+      title: "محصول یافت نشد | فروشگاه امیررضا",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const product = await getProductById(productId);
+
+  if (!product) {
+    return {
+      title: "محصول یافت نشد | فروشگاه امیررضا",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const categoryFa = CATEGORY_NAMES[product.category?.toLowerCase()] || product.category || "کالای دیجیتال";
+  const formattedPrice = new Intl.NumberFormat("fa-IR").format(BigInt(product.price || 0));
+
+  // عنوان سئو شده و بهینه‌سازی‌شده برای نرخ کلیک بالا (CTR)
+  const metaTitle = `خرید و قیمت ${product.name} | ${categoryFa} ${product.brand?.toUpperCase() || ""}`;
+  
+  // توضیحات جامع متاداده
+  const metaDescription = `خرید اینترنتی ${product.name} با بهترین قیمت (${formattedPrice} تومان)، ۱۸ ماه گارانتی رسمی، ضمانت اصالت فیزیکی و ارسال سریع. مشخصات کامل: ${product.info ? product.info.slice(0, 120) : "بررسی تخصصی کالا"}.`;
+
+  const productUrl = `/product/${product.id}`;
+  const productImage = product.img || "/images/home/hero-main.webp";
+
+  return {
+    title: metaTitle,
+    description: metaDescription,
+    keywords: [
+      product.name,
+      `خرید ${product.name}`,
+      `قیمت ${product.name}`,
+      product.brand,
+      product.model,
+      categoryFa,
+      "خرید آنلاین کالای دیجیتال",
+      "فروشگاه دیجیتال امیررضا",
+    ].filter(Boolean),
+    alternates: {
+      canonical: productUrl,
+    },
+    openGraph: {
+      title: `${product.name} | فروشگاه دیجیتال امیررضا`,
+      description: metaDescription,
+      url: productUrl,
+      type: "website",
+      locale: "fa_IR",
+      images: [
+        {
+          url: productImage,
+          width: 800,
+          height: 800,
+          alt: product.name,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: metaTitle,
+      description: metaDescription,
+      images: [productImage],
+    },
+  };
 }
 
-// استایل شیشه‌ای هماهنگ با سایر صفحات و سکشن‌های پروژه
+// استایل شیشه‌ای هماهنگ با تم پروژه
 const glassCard = `
   relative isolate overflow-hidden rounded-2xl border transition-all duration-300 backdrop-blur-2xl
   border-violet-300/60 bg-white/35 shadow-[0_12px_40px_rgba(70,45,120,0.10),inset_0_1px_0_rgba(255,255,255,0.8)]
@@ -54,7 +137,35 @@ export default async function ProductPage({ params }) {
 
   const secondaryText = "text-neutral-600 in-[.dark]:text-neutral-300/80";
 
-  // افکت پس‌زمینه نئونی بنفش و فوشیا (مهارشده در overflow-hidden برای جلوگیری از اسکرول افقی)
+  // ساختار استراکچرد دیتا (Schema.org) برای نمایش قیمت و موجودی در نتایج گوگل
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.img,
+    description: product.info || product.name,
+    sku: `PROD-${product.id}`,
+    brand: {
+      "@type": "Brand",
+      name: product.brand || "نامشخص",
+    },
+    category: CATEGORY_NAMES[product.category?.toLowerCase()] || product.category,
+    offers: {
+      "@type": "Offer",
+      url: `/product/${product.id}`,
+      priceCurrency: "IRT",
+      price: product.price || "0",
+      priceValidUntil: "2027-12-31",
+      availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: {
+        "@type": "Organization",
+        name: "فروشگاه دیجیتال امیررضا",
+      },
+    },
+  };
+
+  // افکت پس‌زمینه نئونی بنفش و فوشیا
   const decorativeBackground = (
     <div
       aria-hidden="true"
@@ -67,15 +178,24 @@ export default async function ProductPage({ params }) {
 
   return (
     <div className="relative isolate min-h-screen px-4 py-8 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-12">
+      {/* تزریق اسکریپت ساختاریافته JSON-LD برای خزنده‌های موتور جستجو */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       {decorativeBackground}
 
       <div className="relative mx-auto max-w-6xl">
         {/* مسیر راهنما (Breadcrumb) */}
         <nav
+          aria-label="مسیر راهنما"
           className={`text-sm ${secondaryText} mb-6 flex items-center gap-2 overflow-x-auto pb-1`}
         >
           <span>خانه</span> /
-          <span className="uppercase font-medium">{product.category}</span> /
+          <span className="uppercase font-medium">
+            {CATEGORY_NAMES[product.category?.toLowerCase()] || product.category}
+          </span> /
           <span className="uppercase font-medium">{product.brand}</span> /
           <span className="text-violet-600 in-[.dark]:text-violet-400 font-semibold truncate">
             {product.model}
@@ -96,7 +216,7 @@ export default async function ProductPage({ params }) {
                   fill
                   priority
                   className="object-contain p-6 transition-transform duration-500 hover:scale-105"
-                  sizes="(max-width: 768px) 100vw, 40vw"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 45vw, 480px"
                 />
               </div>
 

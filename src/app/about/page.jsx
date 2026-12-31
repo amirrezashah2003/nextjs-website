@@ -15,6 +15,54 @@ import {
   FaLightbulb,
 } from "react-icons/fa";
 
+// تنظیم متاتگ‌های کاملاً حرفه‌ای سئو برای پرسونال برندینگ (Personal Branding)
+export const metadata = {
+  title: "امیررضا شاه محمدی | توسعه‌دهنده فول‌استک و مهندس نرم افزار",
+  description:
+    "صفحه رسمی و بیوگرافی امیررضا شاه محمدی (Amirreza Shahmohammadi)، توسعه‌دهنده فول‌استک مسلط به Next.js، React، NestJS، دیتابیس PostgreSQL و Prisma. مشاهده سوابق، پروژه‌ها و مهارت‌های تخصصی.",
+  keywords: [
+    "امیررضا شاه محمدی",
+    "امیررضا شاهمحمدی",
+    "امیر رضا شاه محمدی",
+    "Amirreza Shahmohammadi",
+    "Amir Reza Shahmohammadi",
+    "امیررضا برنامه نویس",
+    "توسعه دهنده فول استک",
+    "برنامه نویس Next.js",
+    "برنامه نویس React",
+    "رزومه امیررضا شاه محمدی",
+    "مهندس نرم‌افزار",
+  ],
+  authors: [{ name: "امیررضا شاه محمدی", url: "https://github.com/amirrezashah2003" }],
+  creator: "امیررضا شاه محمدی",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "امیررضا شاه محمدی | توسعه‌دهنده فول‌استک و وب",
+    description:
+      "روایت فنی، مهارت‌ها و معماری سامانه فروشگاهی دیجیتال توسعه‌داده‌شده توسط امیررضا شاه محمدی با Next.js و PostgreSQL.",
+    url: "/about",
+    type: "profile",
+    locale: "fa_IR",
+    images: [
+      {
+        url: "/images/profile1.jpeg",
+        width: 800,
+        height: 800,
+        alt: "امیررضا شاه محمدی - Amirreza Shahmohammadi",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "امیررضا شاه محمدی | Full-Stack Developer",
+    description:
+      "رزومه و معرفی امیررضا شاه محمدی، طراح و سازنده وبسایت‌های مدرن و مقیاس‌پذیر بر پایه Next.js.",
+    images: ["/images/profile1.jpeg"],
+  },
+};
+
 const glassCard =
   "border border-white/60 bg-white/55 shadow-[0_12px_40px_-18px_rgba(30,20,70,0.22)] backdrop-blur-xl " +
   "in-[.dark]:border-white/10 in-[.dark]:bg-[#100b20]/55 " +
@@ -41,7 +89,7 @@ const skills = [
   },
   {
     title: "پایگاه داده و بک‌اند",
-    desc: "Postgresql, SQLite, MongoDB, Prisma،  طراحی API و JWT Auth",
+    desc: "Postgresql, SQLite, MongoDB, Prisma، طراحی API و JWT Auth",
     icon: <FaDatabase />,
   },
   {
@@ -151,9 +199,40 @@ function CheckFeature({ title, desc }) {
 }
 
 export default function AboutPage() {
+  // استراکچرد دیتا (Schema.org) برای پرسونال برندینگ جهت ثبت مستقیم در گراف دانش گوگل
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "امیررضا شاه محمدی",
+    alternateName: ["Amirreza Shahmohammadi", "امیررضا شاهمحمدی"],
+    jobTitle: "Full-Stack Web Developer",
+    description:
+      "توسعه‌دهنده فول‌استک مسلط به اکوسیستم مدرن جاوااسکریپت، Next.js، React، NestJS و پایگاه‌های داده PostgreSQL و Prisma.",
+    image: "/images/profile1.jpeg",
+    sameAs: [
+      "https://github.com/amirrezashah2003",
+    ],
+    knowsAbout: [
+      "Next.js",
+      "React",
+      "NestJS",
+      "PostgreSQL",
+      "Prisma",
+      "Tailwind CSS",
+      "Full-Stack Development",
+      "Web Architecture",
+    ],
+  };
+
   return (
     <main className="relative isolate min-h-screen overflow-hidden px-4 py-10 text-gray-900 transition-colors duration-300 sm:px-6 sm:py-14 lg:px-8 in-[.dark]:text-gray-100">
-      {/* لکه‌های نوری پس‌زمینه؛ بدون تغییر در ساختار اصلی صفحه */}
+      {/* تزریق اسکریپت Schema.org Person برای گوگل */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+      />
+
+      {/* لکه‌های نوری پس‌زمینه */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -164,20 +243,21 @@ export default function AboutPage() {
       </div>
 
       <div className="mx-auto max-w-5xl space-y-8 sm:space-y-10">
-        {/* معرفی */}
+        {/* معرفی اصلی */}
         <section className="space-y-8 text-center sm:space-y-10">
           <div className={`space-y-5 rounded-[2rem] px-5 py-8 sm:px-10 sm:py-10 ${glassCard}`}>
             <AboutGallery />
 
+            {/* تیتر یکتا (H1) حاوی نام کامل برای تثبیت رتبه در موتورهای جستجو */}
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-              معماری و روایت فنی{" "}
+              امیررضا شاه محمدی |{" "}
               <span className="bg-gradient-to-l from-primary to-fuchsia-500 bg-clip-text text-transparent">
-                پروژه
+                توسعه‌دهنده فول‌استک
               </span>
             </h1>
 
             <p className={`mx-auto max-w-3xl text-base leading-8 sm:text-lg ${mutedText}`}>
-              سلام، من <span className="font-bold text-primary">امیررضا</span>{" "}
+              سلام، من <strong className="font-bold text-primary">امیررضا شاه محمدی</strong>{" "}
               هستم؛ توسعه‌دهنده فول‌استک و سازنده سامانه‌های وب مقیاس‌پذیر.
               تمرکز من فقط بر اجرای طرح‌ها نیست؛ روی مهندسی یک محصول کامل است:
               مسیر کاربر، ساختار داده، سرعت نمایش، امنیت مسیرهای حساس و تجربه‌ای
@@ -188,23 +268,23 @@ export default function AboutPage() {
               در این پروژه، یک فروشگاه اینترنتی واقعی را از صفر ساخته‌ام؛ از
               معماری پایه و سیستم طراحی گرفته (UI/UX) تا لایه داده، احراز هویت، سبد خرید
               ترکیبی مهمان و کاربر و پنل مدیریت. این وبسایت کامپوننت محور و کاملا اصولی پیاده سازی شده طوری که از کد های تکراری استفاده نشده و کار مدیریت را آسان میگرداند. <br />
-              این وبسایت از هردو تم تاریک و روشن پشتیبانی میکند، نحوه تعریف و استفاده از رنگ ها طوری منظم و مرتب مدیریت شده که با  چند کلیک ساده میتوان تم رنگی وبسایت را به راحتی عوض کرد. دیزاین وبسایت هم براساس الگو گرفتن از معماری افکت شیشه‌ای (Glassmorphism) ساخته شده.  <br />
-              کل معماری پروژه(front, back, database)  برپایه فریم‌ورک NextJS و دیتابیس Postgresql ساخته شده.
+              این وبسایت از هردو تم تاریک و روشن پشتیبانی میکند، نحوه تعریف و استفاده از رنگ ها طوری منظم و مرتب مدیریت شده که با چند کلیک ساده میتوان تم رنگی وبسایت را به راحتی عوض کرد. دیزاین وبسایت هم براساس الگو گرفتن از معماری افکت شیشه‌ای (Glassmorphism) ساخته شده. <br />
+              کل معماری پروژه (فرانت‌اند، بک‌اند، دیتابیس) بر پایه فریم‌ورک Next.js و پایگاه داده PostgreSQL توسعه داده شده است.
             </p>
             <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
-              <b>پکیج ها و کتابخانه های استفاده شده در پروژه : </b>
-              prisma, tailwindcss, tanstack-react-query, axios, react-hot-toast, react-icons, swiper
+              <b>فناوری‌ها و ابزارهای مورد استفاده در پروژه: </b>
+              Prisma, Tailwind CSS, TanStack React Query, Axios, React Hot Toast, React Icons, Swiper
             </p>
 
             <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
-              برای مشاهده جزئیات بیشتر پروژه، به{" "}
+              برای مشاهده کدها و پروژه‌های دیگر، به{" "}
               <a
-                className="mx-1 inline-flex font-bold  hover:text-primary!"
-                href="https://github.com/amirrezashah2003/nextjs-website"
+                className="mx-1 inline-flex font-bold text-primary! hover:underline!"
+                href="https://github.com/amirrezashah2003"
                 target="_blank"
                 rel="noreferrer"
               >
-                گیت‌هاب من
+                پروفایل گیت‌هاب من (Amirreza Shahmohammadi)
               </a>{" "}
               سر بزنید.
             </p>
@@ -237,7 +317,7 @@ export default function AboutPage() {
         <section className={`space-y-6 rounded-[2rem] p-5 sm:p-8 ${glassCard}`}>
           <div className="space-y-4">
             <SectionTitle icon={<FaBolt />}>
-              معماری و قابلیت‌های فروشگاه
+              معماری و قابلیت‌های سامانه
             </SectionTitle>
             <p className={`text-sm leading-8 sm:text-base ${mutedText}`}>
               این وب‌سایت یک فروشگاه اینترنتی برای عرضه و مدیریت محصولات
@@ -308,7 +388,7 @@ export default function AboutPage() {
           <p
             className={`border-t border-gray-200/70 pt-5 text-sm leading-8 ${mutedText} in-[.dark]:border-white/10`}
           >
-           در صورتی که مایل به همکاری با بنده بودین راه های ارتباطی در فوتر وبسایت قرار گرفته🙂👇
+            در صورتی که مایل به همکاری با بنده بودید، راه‌های ارتباطی در فوتر وب‌سایت قرار گرفته است. 🙂👇
           </p>
         </section>
       </div>

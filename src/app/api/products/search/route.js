@@ -68,7 +68,7 @@ export async function GET(request) {
             });
           }
         }
-      }
+      } 
     });
 
     const suggestions = Array.from(suggestionsMap.values()).slice(0, 4);

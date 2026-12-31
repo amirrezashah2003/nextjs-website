@@ -10,6 +10,87 @@ const LIMIT = 16;
 
 export const dynamic = "force-dynamic";
 
+// دیکشنری نام فارسی دسته‌بندی‌ها برای بهینه‌سازی دقیق سئو
+const CATEGORY_NAMES = {
+  laptop: "انواع لپ‌تاپ ها",
+  mobile: "گوشی موبایل و گجت‌های هوشمند",
+  tablet: "انواع تبلت‌های هوشمند",
+  console: "کنسول بازی و تجهیزات گیمینگ",
+};
+
+// تولید متاتگ‌های کاملاً داینامیک و سئو محور متناسب با فیلترها و صفحات
+export async function generateMetadata({ searchParams }) {
+  const resolvedParams = await searchParams;
+  const categoryKey = resolvedParams?.category?.toLowerCase();
+  const categoryTitle = CATEGORY_NAMES[categoryKey];
+  const brand = resolvedParams?.brand;
+  const page = Number(resolvedParams?.page) || 1;
+
+  let pageTitle = "خرید و قیمت کالای دیجیتال";
+  let pageDescription =
+    "لیست کامل و قیمت روز انواع لپ‌تاپ گیمینگ، گوشی‌های هوشمند، تبلت و کنسول‌های بازی با گارانتی معتبر و ضمانت بازگشت وجه در فروشگاه دیجیتال امیررضا.";
+
+  if (categoryTitle && brand) {
+    pageTitle = `خرید و قیمت ${categoryTitle} برند ${brand.toUpperCase()}`;
+    pageDescription = `جدیدترین مدل‌های ${categoryTitle} با برند ${brand.toUpperCase()} به همراه مقایسه مشخصات فنی، بررسی و خرید با بهترین قیمت بازار.`;
+  } else if (categoryTitle) {
+    pageTitle = `خرید و قیمت ${categoryTitle}`;
+    pageDescription = `بررسی مشخصات فنی و لیست قیمت انواع ${categoryTitle} در مدل‌های متنوع مهندسی، گیمینگ و خانگی با ارسال سریع.`;
+  } else if (brand) {
+    pageTitle = `محصولات دیجیتال برند ${brand.toUpperCase()}`;
+    pageDescription = `مشاهده و خرید آنلاین تمامی کالاهای دیجیتال برند معتبر ${brand.toUpperCase()} با ضمانت اصالت و قیمت روز.`;
+  }
+
+  if (page > 1) {
+    pageTitle += ` - صفحه ${page}`;
+  }
+
+  // ایجاد آدرس canonical تمیز (بدون کوئری‌های موقت مثل sort برای جلوگیری از Duplicate Content)
+  const canonicalQuery = new URLSearchParams();
+  if (resolvedParams?.category) canonicalQuery.set("category", resolvedParams.category);
+  if (resolvedParams?.brand) canonicalQuery.set("brand", resolvedParams.brand);
+  if (page > 1) canonicalQuery.set("page", page.toString());
+  
+  const queryString = canonicalQuery.toString();
+  const canonicalUrl = `/products${queryString ? `?${queryString}` : ""}`;
+
+  return {
+    title: pageTitle,
+    description: pageDescription,
+    keywords: [
+      categoryTitle || "کالای دیجیتال",
+      brand ? `محصولات ${brand}` : "خرید لپ تاپ",
+      "قیمت روز لپ تاپ و گوشی",
+      "خرید آنلاین سخت افزار",
+      "فروشگاه امیررضا",
+    ],
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: `${pageTitle} | فروشگاه دیجیتال امیررضا`,
+      description: pageDescription,
+      url: canonicalUrl,
+      type: "website",
+      locale: "fa_IR",
+      images: [
+        {
+          url: "/images/home/hero-main.webp",
+          width: 1200,
+          height: 630,
+          alt: pageTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${pageTitle} | فروشگاه دیجیتال امیررضا`,
+      description: pageDescription,
+      images: ["/images/home/hero-main.webp"],
+    },
+  };
+}
+
 export default async function ProductsPage({ searchParams }) {
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams?.page) || 1;
@@ -23,7 +104,9 @@ export default async function ProductsPage({ searchParams }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl md:text-2xl font-bold text-gray-800 in-[.dark]:text-gray-100">
-              فروشگاه محصولات دیجیتال
+              {resolvedSearchParams?.category && CATEGORY_NAMES[resolvedSearchParams.category.toLowerCase()]
+                ? CATEGORY_NAMES[resolvedSearchParams.category.toLowerCase()]
+                : "فروشگاه محصولات دیجیتال"}
             </h1>
             <p className="text-xs text-gray-600 in-[.dark]:text-gray-400 mt-1.5">
               مشاهده، مقایسه تخصصی مشخصات و خرید با بهترین قیمت
@@ -33,7 +116,7 @@ export default async function ProductsPage({ searchParams }) {
           {/* نشانگر دسته انتخابی جاری در صورت وجود */}
           {resolvedSearchParams?.category && (
             <div className="self-start md:self-auto px-3 py-1.5 rounded-xl bg-violet-600/10 in-[.dark]:bg-violet-400/15 border border-violet-500/30 text-violet-700 in-[.dark]:text-violet-300 text-xs font-semibold">
-              دسته‌بندی فعال: {resolvedSearchParams.category}
+              دسته‌بندی فعال: {CATEGORY_NAMES[resolvedSearchParams.category.toLowerCase()] || resolvedSearchParams.category}
             </div>
           )}
         </div>
@@ -156,10 +239,9 @@ async function getFilteredProducts(pageNumber, filters = {}) {
       if (filters.maxPrice) whereClause.price.lte = BigInt(filters.maxPrice);
     }
 
-    // ۵. فیلترهای سخت‌افزاری داخل فیلد info (همگی چند گزینه‌ای با رابطه OR در هر دسته و AND بین دسته‌ها)
+    // ۵. فیلترهای سخت‌افزاری داخل فیلد info
     const infoConditions = [];
 
-    // رم: چند گزینه‌ای
     if (filters.ram) {
       const ramList = filters.ram.toString().split(",").map((s) => s.trim()).filter(Boolean);
       const ramOrConditions = ramList.map((r) => {
@@ -181,7 +263,6 @@ async function getFilteredProducts(pageNumber, filters = {}) {
       }
     }
 
-    // کارت گرافیک: چند گزینه‌ای
     if (filters.gpu) {
       const gpuList = filters.gpu.toString().split(",").map((s) => s.trim()).filter(Boolean);
       const gpuOrConditions = gpuList.map((gpu) => ({
@@ -198,7 +279,6 @@ async function getFilteredProducts(pageNumber, filters = {}) {
       }
     }
 
-    // پردازنده (CPU): چند گزینه‌ای
     if (filters.cpu) {
       const cpuList = filters.cpu.toString().split(",").map((s) => s.trim()).filter(Boolean);
       const cpuOrConditions = cpuList.map((cpu) => ({
@@ -215,7 +295,6 @@ async function getFilteredProducts(pageNumber, filters = {}) {
       }
     }
 
-    // اعمال شروط سخت‌افزاری با AND
     if (infoConditions.length > 0) {
       whereClause.AND = [
         ...(whereClause.AND || []),
