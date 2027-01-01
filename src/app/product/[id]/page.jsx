@@ -1,10 +1,43 @@
 // localhost:3000/product/[id]
+// ISR
 import { cache } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { FaShieldAlt, FaTruck, FaUndo, FaCheckCircle } from "react-icons/fa";
 import { prisma } from "@/lib/prisma";
 import AddToCartSection from "@/components/AddToCartSection/AddToCartSection";
+
+
+
+// ۱. زمان بازسازی صفحه در پس‌زمینه بر حسب ثانیه (مثلاً هر ۵ دقیقه یک‌بار)
+export const revalidate = 300;
+
+// ۲. ساخت خودکار صفحات محصول در زمان build با دیتابیس Prisma
+export async function generateStaticParams() {
+  try {
+    const products = await prisma.product.findMany({
+      select: { id: true },
+    });
+
+    return products.map((product) => ({
+      id: product.id.toString(),
+    }));
+  } catch (error) {
+    console.error("Error generating static params:", error);
+    return [];
+  }
+}
+
+// ۳. اگر محصول جدیدی بعد از build به دیتابیس اضافه شد، به صورت داینامیک در اولین بازدید ساخته شود
+export const dynamicParams = true;
+
+
+
+
+
+
+
+
 
 // دیکشنری نام دسته‌ها برای سئو
 const CATEGORY_NAMES = {
@@ -30,6 +63,14 @@ const getProductById = cache(async (productId) => {
     return null;
   }
 });
+
+
+
+
+
+
+
+
 
 // تولید متاتگ‌های کاملاً حرفه‌ای و سئو محور برای تک محصول
 export async function generateMetadata({ params }) {
@@ -104,6 +145,14 @@ export async function generateMetadata({ params }) {
   };
 }
 
+
+
+
+
+
+
+
+
 // استایل شیشه‌ای هماهنگ با تم پروژه
 const glassCard = `
   relative isolate overflow-hidden rounded-2xl border transition-all duration-300 backdrop-blur-2xl
@@ -119,6 +168,11 @@ const TopLightBorder = ({ opacity = "via-violet-400/70" }) => (
     className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${opacity} to-transparent`}
   />
 );
+
+
+
+
+
 
 export default async function ProductPage({ params }) {
   const { id } = await params;

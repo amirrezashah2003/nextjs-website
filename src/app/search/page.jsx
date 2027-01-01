@@ -1,3 +1,5 @@
+// localhost:3000/search
+// SSR
 import { Suspense } from "react";
 import Link from "next/link";
 import { FaMagnifyingGlass } from "react-icons/fa6";

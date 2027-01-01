@@ -1,3 +1,5 @@
+// localhost:3000/about
+// SSG
 import React from "react";
 import AboutGallery from "@/components/AboutGallery/AboutGallery";
 import {
@@ -15,7 +17,10 @@ import {
   FaLightbulb,
 } from "react-icons/fa";
 
-// تنظیم متاتگ‌های کاملاً حرفه‌ای سئو برای پرسونال برندینگ (Personal Branding)
+
+export const dynamic = "force-static";
+
+// متاتگ‌های سئو برای پرسونال برندینگ
 export const metadata = {
   title: "امیررضا شاه محمدی | توسعه‌دهنده فول‌استک و مهندس نرم افزار",
   description:
@@ -36,18 +41,18 @@ export const metadata = {
   authors: [{ name: "امیررضا شاه محمدی", url: "https://github.com/amirrezashah2003" }],
   creator: "امیررضا شاه محمدی",
   alternates: {
-    canonical: "/about",
+    canonical: "https://amirreza2003.ir/about",
   },
   openGraph: {
     title: "امیررضا شاه محمدی | توسعه‌دهنده فول‌استک و وب",
     description:
       "روایت فنی، مهارت‌ها و معماری سامانه فروشگاهی دیجیتال توسعه‌داده‌شده توسط امیررضا شاه محمدی با Next.js و PostgreSQL.",
-    url: "/about",
+    url: "https://amirreza2003.ir/about",
     type: "profile",
     locale: "fa_IR",
     images: [
       {
-        url: "/images/profile1.jpeg",
+        url: "https://amirreza2003.ir/images/profile1.jpeg",
         width: 800,
         height: 800,
         alt: "امیررضا شاه محمدی - Amirreza Shahmohammadi",
@@ -59,7 +64,7 @@ export const metadata = {
     title: "امیررضا شاه محمدی | Full-Stack Developer",
     description:
       "رزومه و معرفی امیررضا شاه محمدی، طراح و سازنده وبسایت‌های مدرن و مقیاس‌پذیر بر پایه Next.js.",
-    images: ["/images/profile1.jpeg"],
+    images: ["https://amirreza2003.ir/images/profile1.jpeg"],
   },
 };
 
@@ -89,7 +94,7 @@ const skills = [
   },
   {
     title: "پایگاه داده و بک‌اند",
-    desc: "Postgresql, SQLite, MongoDB, Prisma، طراحی API و JWT Auth",
+    desc: "PostgreSQL, SQLite, MongoDB, Prisma، طراحی API و JWT Auth",
     icon: <FaDatabase />,
   },
   {
@@ -199,18 +204,20 @@ function CheckFeature({ title, desc }) {
 }
 
 export default function AboutPage() {
-  // استراکچرد دیتا (Schema.org) برای پرسونال برندینگ جهت ثبت مستقیم در گراف دانش گوگل
+  // ساختار داده Person با URLهای کامل برای گراف دانش گوگل
   const personSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "امیررضا شاه محمدی",
     alternateName: ["Amirreza Shahmohammadi", "امیررضا شاهمحمدی"],
     jobTitle: "Full-Stack Web Developer",
+    url: "https://amirreza2003.ir/about",
     description:
       "توسعه‌دهنده فول‌استک مسلط به اکوسیستم مدرن جاوااسکریپت، Next.js، React، NestJS و پایگاه‌های داده PostgreSQL و Prisma.",
-    image: "/images/profile1.jpeg",
+    image: "https://amirreza2003.ir/images/profile1.jpeg",
     sameAs: [
       "https://github.com/amirrezashah2003",
+      "https://amirreza2003.ir",
     ],
     knowsAbout: [
       "Next.js",
@@ -232,7 +239,7 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
 
-      {/* لکه‌های نوری پس‌زمینه */}
+      {/* هاله‌های نوری پس‌زمینه */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -248,7 +255,7 @@ export default function AboutPage() {
           <div className={`space-y-5 rounded-[2rem] px-5 py-8 sm:px-10 sm:py-10 ${glassCard}`}>
             <AboutGallery />
 
-            {/* تیتر یکتا (H1) حاوی نام کامل برای تثبیت رتبه در موتورهای جستجو */}
+            {/* تیتر یکتا (H1) */}
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
               امیررضا شاه محمدی |{" "}
               <span className="bg-gradient-to-l from-primary to-fuchsia-500 bg-clip-text text-transparent">
@@ -267,13 +274,13 @@ export default function AboutPage() {
             <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
               در این پروژه، یک فروشگاه اینترنتی واقعی را از صفر ساخته‌ام؛ از
               معماری پایه و سیستم طراحی گرفته (UI/UX) تا لایه داده، احراز هویت، سبد خرید
-              ترکیبی مهمان و کاربر و پنل مدیریت. این وبسایت کامپوننت محور و کاملا اصولی پیاده سازی شده طوری که از کد های تکراری استفاده نشده و کار مدیریت را آسان میگرداند. <br />
-              این وبسایت از هردو تم تاریک و روشن پشتیبانی میکند، نحوه تعریف و استفاده از رنگ ها طوری منظم و مرتب مدیریت شده که با چند کلیک ساده میتوان تم رنگی وبسایت را به راحتی عوض کرد. دیزاین وبسایت هم براساس الگو گرفتن از معماری افکت شیشه‌ای (Glassmorphism) ساخته شده. <br />
-              کل معماری پروژه (فرانت‌اند، بک‌اند، دیتابیس) بر پایه فریم‌ورک Next.js و پایگاه داده PostgreSQL توسعه داده شده است.
+              ترکیبی مهمان و کاربر و پنل مدیریت. این وبسایت کامپوننت‌محور و کاملاً اصولی پیاده‌سازی شده طوری که از کدهای تکراری استفاده نشده و مدیریت پروژه را آسان می‌سازد. <br />
+              این وبسایت از هر دو تم تاریک و روشن پشتیبانی می‌کند و نحوه تعریف رنگ‌ها طوری منظم مدیریت شده که با چند متغیر کلی، پالت رنگی وب‌سایت قابل سفارشی‌سازی است. دیزاین وبسایت بر پایه اصول رابط کاربری شیشه‌ای (Glassmorphism) طراحی شده است. <br />
+              کل معماری پروژه بر پایه فریم‌ورک Next.js و پایگاه داده PostgreSQL توسعه داده شده است.
             </p>
             <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>
               <b>فناوری‌ها و ابزارهای مورد استفاده در پروژه: </b>
-              Prisma, Tailwind CSS, TanStack React Query, Axios, React Hot Toast, React Icons, Swiper
+              PostgreSQL, Prisma, Tailwind CSS v4, TanStack React Query, Axios, React Hot Toast, React Icons, Swiper
             </p>
 
             <p className={`mx-auto max-w-3xl text-sm leading-8 sm:text-base ${subtleText}`}>

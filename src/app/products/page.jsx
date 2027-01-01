@@ -1,3 +1,4 @@
+// SSR
 import { Suspense } from "react";
 import ProductCard from "@/components/ProductCard/ProductCard";
 import ProductCardSkeleton from "@/components/ProductCard/ProductCardSkeleton";

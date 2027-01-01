@@ -1,3 +1,5 @@
+// localhost:3000/
+// ISR
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,6 +16,13 @@ import {
 } from "react-icons/fa6";
 import CarouselsSection from "@/components/CarouselsSection/CarouselsSection";
 import ProductCarouselSkeleton from "@/components/CarouselsSection/productCarouselSkeleton";
+
+
+export const revalidate = 600;
+
+
+
+
 
 // تنظیمات حرفه‌ای متادیتا برای صفحه اصلی (SEO & Social Cards)
 export const metadata = {

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ProfilePageSkeleton from "@/components/ProfilePageSkeleton/ProfilePageSkeleton";
 import {
   HiOutlineUser,
@@ -15,7 +16,7 @@ import {
   HiOutlineLogin,
 } from "react-icons/hi";
 
-// استایل شیشه‌ای، مات و نئونی مطابق سکشن‌های قبلی پروژه
+// استایل شیشه‌ای، مات و نئونی مطابق دیزاین سیستم پروژه
 const glassCard = `
   relative isolate overflow-hidden rounded-2xl border transition-all duration-300 backdrop-blur-2xl
   border-violet-300/60 bg-white/35 shadow-[0_12px_40px_rgba(70,45,120,0.10),inset_0_1px_0_rgba(255,255,255,0.8)]
@@ -23,7 +24,6 @@ const glassCard = `
   in-[.dark]:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_28px_rgba(139,92,246,0.14),inset_0_1px_0_rgba(255,255,255,0.12)]
 `;
 
-// کامپوننت خط نوری بالای کارت‌ها
 const TopLightBorder = ({ opacity = "via-violet-400/70" }) => (
   <div
     aria-hidden="true"
@@ -32,6 +32,7 @@ const TopLightBorder = ({ opacity = "via-violet-400/70" }) => (
 );
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("info");
   const [loading, setLoading] = useState(true);
   const [notLoggedIn, setNotLoggedIn] = useState(false);
@@ -60,7 +61,6 @@ export default function ProfilePage() {
 
   const secondaryText = "text-gray-600 in-[.dark]:text-gray-300";
 
-  // رفع مشکل اسکرول افقی با اضافه کردن overflow-hidden به کانتینر نورها
   const decorativeBackground = (
     <div
       aria-hidden="true"
@@ -71,7 +71,7 @@ export default function ProfilePage() {
     </div>
   );
 
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     try {
       const res = await axios.get("/api/profile", {
         withCredentials: true,
@@ -83,7 +83,6 @@ export default function ProfilePage() {
 
       if (res.data && (res.data.success || res.data.user)) {
         const userObj = res.data.user || res.data;
-
         setUserData(userObj);
         setFormData({
           name: userObj.name || "",
@@ -105,12 +104,11 @@ export default function ProfilePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    const timer = setTimeout(fetchProfile, 0);
-    return () => clearTimeout(timer);
-  }, []);
+    fetchProfile();
+  }, [fetchProfile]);
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
@@ -126,7 +124,7 @@ export default function ProfilePage() {
         fetchProfile();
       }
     } catch (err) {
-      toast.error("خطا در ذخیره اطلاعات");
+      toast.error(err.response?.data?.message || "خطا در ذخیره اطلاعات");
     } finally {
       setSaving(false);
     }
@@ -163,13 +161,10 @@ export default function ProfilePage() {
 
   const handleLogout = async () => {
     try {
-      await axios.post(
-        "/api/auth/logout",
-        {},
-        { withCredentials: true }
-      );
-
-      window.location.replace("/");
+      await axios.post("/api/auth/logout", {}, { withCredentials: true });
+      toast.success("با موفقیت خارج شدید");
+      router.push("/");
+      router.refresh();
     } catch {
       toast.error("خروج انجام نشد. دوباره تلاش کنید.");
     }
@@ -189,9 +184,7 @@ export default function ProfilePage() {
       <div className="relative isolate flex min-h-screen items-center justify-center px-4 py-8 transition-colors sm:px-6 sm:py-12">
         {decorativeBackground}
 
-        <div
-          className={`${glassCard} w-full max-w-md p-8 text-center sm:p-10`}
-        >
+        <div className={`${glassCard} w-full max-w-md p-8 text-center sm:p-10`}>
           <TopLightBorder />
 
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-violet-500/20 bg-violet-500/10 text-4xl text-violet-600 in-[.dark]:text-violet-400">
@@ -201,11 +194,9 @@ export default function ProfilePage() {
           <p className="mb-2 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
             حساب کاربری
           </p>
-          <h2 className="mb-3 text-2xl font-black">
-            به حساب خود وارد شوید
-          </h2>
+          <h2 className="mb-3 text-2xl font-black">به حساب خود وارد شوید</h2>
           <p className={`mb-8 text-sm leading-7 ${secondaryText}`}>
-            برای مشاهده پنل کاربری خود لطفا وارد شوید
+            برای مشاهده پنل کاربری خود لطفاً وارد شوید
           </p>
 
           <Link
@@ -233,11 +224,7 @@ export default function ProfilePage() {
 
           <div className="flex w-full items-center gap-4 sm:w-auto">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-violet-500/30 bg-violet-500/10 text-2xl font-black text-violet-600 in-[.dark]:text-violet-400">
-              {userData?.name ? (
-                userData.name[0].toUpperCase()
-              ) : (
-                <HiOutlineUser />
-              )}
+              {userData?.name ? userData.name[0].toUpperCase() : <HiOutlineUser />}
             </div>
 
             <div className="min-w-0">
@@ -314,15 +301,10 @@ export default function ProfilePage() {
                   <p className="mb-1 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
                     مشخصات شخصی
                   </p>
-                  <h2 className="text-xl font-black">
-                    ویرایش اطلاعات حساب
-                  </h2>
+                  <h2 className="text-xl font-black">ویرایش اطلاعات حساب</h2>
                 </div>
 
-                <form
-                  onSubmit={handleUpdateProfile}
-                  className="max-w-xl space-y-5"
-                >
+                <form onSubmit={handleUpdateProfile} className="max-w-xl space-y-5">
                   <div>
                     <label className={`mb-2 block text-sm font-medium ${secondaryText}`}>
                       نام و نام خانوادگی
@@ -331,7 +313,7 @@ export default function ProfilePage() {
                       type="text"
                       value={formData.name}
                       onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
+                        setFormData((prev) => ({ ...prev, name: e.target.value }))
                       }
                       className={inputClass}
                     />
@@ -345,7 +327,7 @@ export default function ProfilePage() {
                       type="email"
                       value={formData.email}
                       onChange={(e) =>
-                        setFormData({ ...formData, email: e.target.value })
+                        setFormData((prev) => ({ ...prev, email: e.target.value }))
                       }
                       placeholder="example@gmail.com"
                       className={inputClass}
@@ -361,10 +343,10 @@ export default function ProfilePage() {
                       type="text"
                       value={formData.nationalId}
                       onChange={(e) =>
-                        setFormData({
-                          ...formData,
+                        setFormData((prev) => ({
+                          ...prev,
                           nationalId: e.target.value,
-                        })
+                        }))
                       }
                       placeholder="۰۰۱۰۲۳۴۵۶۷"
                       className={inputClass}
@@ -415,10 +397,7 @@ export default function ProfilePage() {
                 ) : (
                   <div className="space-y-4">
                     {userData?.orders?.map((order) => (
-                      <article
-                        key={order.id}
-                        className={`${glassCard} p-5`}
-                      >
+                      <article key={order.id} className={`${glassCard} p-5`}>
                         <TopLightBorder opacity="via-violet-400/50" />
                         <div className="flex flex-col justify-between gap-3 border-b border-violet-500/10 pb-4 text-sm sm:flex-row sm:items-center">
                           <div className="flex flex-wrap items-center gap-3">
@@ -429,9 +408,7 @@ export default function ProfilePage() {
                               |
                             </span>
                             <span className={secondaryText}>
-                              {new Date(order.createdAt).toLocaleDateString(
-                                "fa-IR"
-                              )}
+                              {new Date(order.createdAt).toLocaleDateString("fa-IR")}
                             </span>
                           </div>
 
@@ -508,16 +485,16 @@ export default function ProfilePage() {
                     >
                       <div>
                         <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                          عنوان آدرس (مثلا منزل، محل کار)
+                          عنوان آدرس (مثلاً منزل، محل کار)
                         </label>
                         <input
                           type="text"
                           value={addressForm.title}
                           onChange={(e) =>
-                            setAddressForm({
-                              ...addressForm,
+                            setAddressForm((prev) => ({
+                              ...prev,
                               title: e.target.value,
-                            })
+                            }))
                           }
                           className={inputClass}
                           required
@@ -532,12 +509,12 @@ export default function ProfilePage() {
                           type="text"
                           value={addressForm.city}
                           onChange={(e) =>
-                            setAddressForm({
-                              ...addressForm,
+                            setAddressForm((prev) => ({
+                              ...prev,
                               city: e.target.value,
-                            })
+                            }))
                           }
-                          placeholder="مثلا تهران"
+                          placeholder="مثلاً تهران"
                           className={inputClass}
                           required
                         />
@@ -550,12 +527,12 @@ export default function ProfilePage() {
                         <textarea
                           value={addressForm.street}
                           onChange={(e) =>
-                            setAddressForm({
-                              ...addressForm,
+                            setAddressForm((prev) => ({
+                              ...prev,
                               street: e.target.value,
-                            })
+                            }))
                           }
-                          placeholder="مثلا خیابان ولیعصر، کوچه فلان، پلاک ۱۰"
+                          placeholder="مثلاً خیابان ولیعصر، کوچه فلان، پلاک ۱۰"
                           className={`${inputClass} resize-y`}
                           rows={3}
                           required
@@ -570,10 +547,10 @@ export default function ProfilePage() {
                           type="text"
                           value={addressForm.postalCode}
                           onChange={(e) =>
-                            setAddressForm({
-                              ...addressForm,
+                            setAddressForm((prev) => ({
+                              ...prev,
                               postalCode: e.target.value,
-                            })
+                            }))
                           }
                           placeholder="10 رقمی"
                           className={inputClass}
@@ -589,10 +566,10 @@ export default function ProfilePage() {
                           type="text"
                           value={addressForm.receiverName}
                           onChange={(e) =>
-                            setAddressForm({
-                              ...addressForm,
+                            setAddressForm((prev) => ({
+                              ...prev,
                               receiverName: e.target.value,
-                            })
+                            }))
                           }
                           className={inputClass}
                         />
@@ -606,10 +583,10 @@ export default function ProfilePage() {
                           type="tel"
                           value={addressForm.receiverPhone}
                           onChange={(e) =>
-                            setAddressForm({
-                              ...addressForm,
+                            setAddressForm((prev) => ({
+                              ...prev,
                               receiverPhone: e.target.value,
-                            })
+                            }))
                           }
                           placeholder="09xxxxxxxxx"
                           className={inputClass}

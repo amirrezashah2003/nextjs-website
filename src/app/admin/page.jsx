@@ -15,6 +15,25 @@ import {
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 
+// استایل شیشه‌ای، مات و نئونی مطابق کل پروژه
+const glassCard = `
+  relative isolate rounded-3xl border transition-all duration-300 backdrop-blur-2xl
+  border-violet-300/60 bg-white/40 shadow-[0_12px_40px_rgba(70,45,120,0.10),inset_0_1px_0_rgba(255,255,255,0.8)]
+  in-[.dark]:border-violet-500/30 in-[.dark]:bg-[#100b20]/50 
+  in-[.dark]:shadow-[0_16px_40px_rgba(0,0,0,0.4),0_0_28px_rgba(139,92,246,0.14),inset_0_1px_0_rgba(255,255,255,0.12)]
+`;
+
+const secondaryText = "text-gray-600 in-[.dark]:text-gray-400";
+
+const inputClass = `
+  w-full rounded-2xl border border-violet-200/70 bg-white/70 px-4 py-3 text-sm text-gray-900 
+  shadow-sm outline-none transition placeholder:text-gray-400 
+  focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15 
+  in-[.dark]:border-white/10 in-[.dark]:bg-black/40 in-[.dark]:text-white in-[.dark]:placeholder:text-gray-500
+`;
+
+const formatMoney = (value) => new Intl.NumberFormat("fa-IR").format(value);
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("products");
 
@@ -40,25 +59,7 @@ export default function AdminPage() {
 
   const queryClient = useQueryClient();
 
-  const glassCard =
-    "rounded-3xl border border-white/70 bg-white/65 shadow-[0_20px_70px_-35px_rgba(15,23,42,0.28)] backdrop-blur-2xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-900/60 in-[.dark]:shadow-black/30";
-
-  const secondaryText = "text-neutral-600 in-[.dark]:text-neutral-400";
-
-  const inputClass =
-    "w-full rounded-xl border border-white/70 bg-white/70 px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/40 in-[.dark]:text-neutral-100 in-[.dark]:placeholder:text-neutral-500";
-
-  const decorativeBackground = (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl in-[.dark]:bg-sky-500/10" />
-      <div className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-indigo-300/25 blur-3xl in-[.dark]:bg-indigo-500/10" />
-      <div className="absolute left-1/3 top-1/3 h-64 w-64 rounded-full bg-violet-200/20 blur-3xl in-[.dark]:bg-violet-500/10" />
-    </div>
-  );
-
+  // دریافت اطلاعات محصولات
   const { data: productsData, isLoading: productsLoading } = useQuery({
     queryKey: ["admin-products"],
     queryFn: async () => {
@@ -67,6 +68,7 @@ export default function AdminPage() {
     },
   });
 
+  // دریافت اطلاعات کاربران
   const { data: usersData, isLoading: usersLoading } = useQuery({
     queryKey: ["admin-users"],
     queryFn: async () => {
@@ -75,6 +77,7 @@ export default function AdminPage() {
     },
   });
 
+  // ذخیره/ویرایش محصول
   const saveProductMutation = useMutation({
     mutationFn: async (formData) => {
       if (editingProduct) {
@@ -83,23 +86,23 @@ export default function AdminPage() {
           id: editingProduct.id,
         });
       }
-
       return axios.post("/api/admin/products", formData);
     },
     onSuccess: (res) => {
-      toast.success(res.data.message || "عملیات موفقیت‌آمیز بود");
+      toast.success(res.data?.message || "محصول با موفقیت ذخیره شد");
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       closeProductModal();
     },
     onError: (err) => {
-      toast.error(err.response?.data?.error || "خطایی رخ داد");
+      toast.error(err.response?.data?.error || "خطایی در ذخیره رخ داد");
     },
   });
 
+  // حذف محصول
   const deleteProductMutation = useMutation({
     mutationFn: async (id) => axios.delete(`/api/admin/products?id=${id}`),
     onSuccess: () => {
-      toast.success("محصول با موفقیت حذف شد.");
+      toast.success("محصول با موفقیت حذف شد");
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
     },
     onError: (err) => {
@@ -107,6 +110,7 @@ export default function AdminPage() {
     },
   });
 
+  // ویرایش کاربر
   const updateUserMutation = useMutation({
     mutationFn: async (formData) =>
       axios.put("/api/admin/users", {
@@ -114,7 +118,7 @@ export default function AdminPage() {
         id: editingUser.id,
       }),
     onSuccess: (res) => {
-      toast.success(res.data.message || "کاربر بروزرسانی شد");
+      toast.success(res.data?.message || "اطلاعات کاربر بروزرسانی شد");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       closeUserModal();
     },
@@ -123,10 +127,11 @@ export default function AdminPage() {
     },
   });
 
+  // حذف کاربر
   const deleteUserMutation = useMutation({
     mutationFn: async (id) => axios.delete(`/api/admin/users?id=${id}`),
     onSuccess: () => {
-      toast.success("کاربر با موفقیت حذف شد.");
+      toast.success("کاربر با موفقیت حذف شد");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (err) => {
@@ -151,7 +156,6 @@ export default function AdminPage() {
 
   const handleOpenEditProduct = (product) => {
     setEditingProduct(product);
-
     const formData = {
       category: product.category || "",
       brand: product.brand || "",
@@ -161,7 +165,6 @@ export default function AdminPage() {
       info: product.info || "",
       img: product.img || "",
     };
-
     setProductForm(formData);
     setOriginalProductForm({ ...formData });
     setIsProductModalOpen(true);
@@ -175,7 +178,6 @@ export default function AdminPage() {
 
   const hasProductFormChanged = () => {
     if (!originalProductForm) return true;
-
     return Object.keys(originalProductForm).some(
       (key) => originalProductForm[key] !== (productForm[key] || "")
     );
@@ -183,23 +185,19 @@ export default function AdminPage() {
 
   const handleSubmitProductForm = (e) => {
     e.preventDefault();
-
     if (editingProduct && !hasProductFormChanged()) {
-      toast("هیچ تغییری ایجاد نشده است", { icon: "ℹ️" });
+      toast("تغییری ایجاد نشده است", { icon: "ℹ️" });
       return;
     }
-
     saveProductMutation.mutate(productForm);
   };
 
   const handleOpenEditUser = (user) => {
     setEditingUser(user);
-
     const formData = {
       name: user.name || "",
       phone: user.phone || "",
     };
-
     setUserForm(formData);
     setOriginalUserForm({ ...formData });
     setIsUserModalOpen(true);
@@ -213,7 +211,6 @@ export default function AdminPage() {
 
   const hasUserFormChanged = () => {
     if (!originalUserForm) return true;
-
     return Object.keys(originalUserForm).some(
       (key) => originalUserForm[key] !== (userForm[key] || "")
     );
@@ -221,49 +218,52 @@ export default function AdminPage() {
 
   const handleSubmitUserForm = (e) => {
     e.preventDefault();
-
     if (editingUser && !hasUserFormChanged()) {
-      toast("هیچ تغییری ایجاد نشده است", { icon: "ℹ️" });
+      toast("تغییری ایجاد نشده است", { icon: "ℹ️" });
       return;
     }
-
     updateUserMutation.mutate(userForm);
   };
 
-  const tabButtonClass = (isActive) =>
-    `flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all sm:px-5 ${
-      isActive
-        ? "bg-primary text-white shadow-lg shadow-primary/20"
-        : "text-neutral-600 hover:bg-white/60 hover:text-neutral-900 in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.06] in-[.dark]:hover:text-white"
-    }`;
-
-  const actionButtonClass =
-    "rounded-xl p-2 transition hover:-translate-y-0.5";
-
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-6 text-neutral-900 transition-colors in-[.dark]:text-neutral-100 sm:px-6 sm:py-8">
-      {decorativeBackground}
+    <div className="relative isolate min-h-screen px-4 py-8 text-gray-900 transition-colors duration-300 in-[.dark]:text-gray-100 sm:px-6 lg:px-8">
+      {/* نورهای پس‌زمینه بدون اسکرول افقی */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -right-32 top-10 h-80 w-80 rounded-full bg-violet-600/15 blur-3xl in-[.dark]:bg-violet-600/20" />
+        <div className="absolute -left-36 top-[30rem] h-96 w-96 rounded-full bg-fuchsia-500/10 blur-3xl in-[.dark]:bg-fuchsia-600/15" />
+      </div>
 
-      <div className="relative mx-auto max-w-7xl">
-        {/* هدر و تب‌ها */}
+      <div className="mx-auto max-w-7xl">
+        {/* هدر پنل و تب‌ها */}
         <header
-          className={`${glassCard} mb-7 flex flex-col items-stretch justify-between gap-5 p-5 sm:p-6 lg:flex-row lg:items-center`}
+          className={`${glassCard} mb-8 flex flex-col items-stretch justify-between gap-5 p-6 lg:flex-row lg:items-center`}
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/70 to-transparent"
+          />
+
           <div>
             <h1 className="flex items-center gap-3 text-2xl font-black sm:text-3xl">
-              <FiShield className="text-primary" />
-              پنل مدیریت ادمین
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-violet-500/30 bg-violet-500/10 text-violet-600 in-[.dark]:text-violet-400">
+                <FiShield size={22} />
+              </span>
+              پنل مدیریت هوشمند
             </h1>
             <p className={`mt-2 text-sm ${secondaryText}`}>
-              مدیریت محصولات، سفارشات و کاربران فروشگاه
+              کنترل جامع موجودی، کاتالوگ محصولات و لیست کاربران
             </p>
           </div>
 
-          <div className="flex w-full gap-2 rounded-2xl border border-white/60 bg-white/40 p-1.5 backdrop-blur-xl in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.03] sm:w-fit">
+          <div className="flex w-full gap-2 rounded-2xl border border-violet-500/20 bg-white/50 p-1.5 backdrop-blur-xl in-[.dark]:border-white/10 in-[.dark]:bg-black/30 sm:w-fit">
             <button
               type="button"
               onClick={() => setActiveTab("products")}
-              className={tabButtonClass(activeTab === "products")}
+              className={`flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all ${
+                activeTab === "products"
+                  ? "bg-violet-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.4)]"
+                  : "text-gray-600 hover:text-gray-900 in-[.dark]:text-gray-400 in-[.dark]:hover:text-white"
+              }`}
             >
               <FiBox />
               محصولات ({productsData?.length || 0})
@@ -272,7 +272,11 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab("users")}
-              className={tabButtonClass(activeTab === "users")}
+              className={`flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all ${
+                activeTab === "users"
+                  ? "bg-violet-600 text-white shadow-[0_0_15px_rgba(139,92,246,0.4)]"
+                  : "text-gray-600 hover:text-gray-900 in-[.dark]:text-gray-400 in-[.dark]:hover:text-white"
+              }`}
             >
               <FiUsers />
               کاربران ({usersData?.length || 0})
@@ -282,19 +286,24 @@ export default function AdminPage() {
 
         {/* بخش محصولات */}
         {activeTab === "products" && (
-          <section className={`${glassCard} min-w-0 p-4 sm:p-6`}>
+          <section className={`${glassCard} p-6`}>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/50 to-transparent"
+            />
+
             <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <p className="mb-1 text-xs font-semibold text-primary">
-                  مدیریت فروشگاه
+                <p className="mb-1 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
+                  فهرست اقلام
                 </p>
-                <h2 className="text-xl font-black">لیست محصولات</h2>
+                <h2 className="text-xl font-black">مدیریت محصولات</h2>
               </div>
 
               <button
                 type="button"
                 onClick={handleOpenCreateProduct}
-                className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 px-5 py-2.5 text-sm font-bold text-white shadow-[0_0_20px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5 active:scale-95"
               >
                 <FiPlus size={18} />
                 افزودن محصول جدید
@@ -302,59 +311,62 @@ export default function AdminPage() {
             </div>
 
             {productsLoading ? (
-              <div className={`py-12 text-center text-sm ${secondaryText}`}>
-                در حال بارگذاری محصولات...
+              <div className="py-16 text-center">
+                <div className="animate-spin inline-block rounded-full h-8 w-8 border-2 border-violet-500 border-t-transparent mb-2" />
+                <p className={`text-sm ${secondaryText}`}>در حال فراخوانی محصولات...</p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/35 backdrop-blur-xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/20">
-                <table className="w-full min-w-[760px] border-collapse text-right">
+              <div className="overflow-x-auto rounded-2xl border border-violet-500/20 bg-white/20 backdrop-blur-md in-[.dark]:border-white/10 in-[.dark]:bg-black/20">
+                <table className="w-full min-w-[760px] text-right">
                   <thead>
-                    <tr className="border-b border-neutral-200/70 text-sm text-neutral-500 in-[.dark]:border-white/10 in-[.dark]:text-neutral-400">
-                      <th className="px-4 py-3.5">تصویر</th>
-                      <th className="px-4 py-3.5">نام محصول</th>
-                      <th className="px-4 py-3.5">دسته‌بندی</th>
-                      <th className="px-4 py-3.5">برند</th>
-                      <th className="px-4 py-3.5">قیمت (تومان)</th>
-                      <th className="px-4 py-3.5 text-center">عملیات</th>
+                    <tr className="border-b border-violet-500/10 text-xs font-bold text-gray-500 in-[.dark]:text-gray-400">
+                      <th className="px-5 py-4">تصویر</th>
+                      <th className="px-5 py-4">نام محصول</th>
+                      <th className="px-5 py-4">دسته‌بندی</th>
+                      <th className="px-5 py-4">برند</th>
+                      <th className="px-5 py-4">قیمت</th>
+                      <th className="px-5 py-4 text-center">عملیات</th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-neutral-200/60 text-sm in-[.dark]:divide-white/[0.07]">
+                  <tbody className="divide-y divide-violet-500/10 text-sm in-[.dark]:divide-white/5">
                     {productsData?.map((product) => (
                       <tr
                         key={product.id}
-                        className="transition hover:bg-white/45 in-[.dark]:hover:bg-white/[0.04]"
+                        className="transition hover:bg-violet-500/[0.04]"
                       >
-                        <td className="px-4 py-3">
-                          <Image
-                            src={product.img || "/placeholder.png"}
-                            alt={product.name}
-                            width={48}
-                            height={48}
-                            className="h-12 w-12 rounded-xl border border-white/70 object-cover shadow-sm in-[.dark]:border-white/10"
-                          />
+                        <td className="px-5 py-3">
+                          <div className="relative h-12 w-12 rounded-xl overflow-hidden border border-violet-500/20 bg-white/60 in-[.dark]:bg-black/40">
+                            <Image
+                              src={product.img || "/placeholder.png"}
+                              alt={product.name}
+                              fill
+                              sizes="48px"
+                              className="object-contain p-1"
+                            />
+                          </div>
                         </td>
 
-                        <td className="px-4 py-3 font-semibold">
+                        <td className="px-5 py-3 font-bold max-w-xs truncate">
                           {product.name}
                         </td>
-                        <td className={`px-4 py-3 ${secondaryText}`}>
+                        <td className={`px-5 py-3 ${secondaryText}`}>
                           {product.category}
                         </td>
-                        <td className={`px-4 py-3 ${secondaryText}`}>
+                        <td className={`px-5 py-3 ${secondaryText}`}>
                           {product.brand}
                         </td>
-                        <td className="px-4 py-3 font-medium">
-                          {new Intl.NumberFormat("fa-IR").format(BigInt(product.price || 0))}
+                        <td className="px-5 py-3 font-black text-violet-600 in-[.dark]:text-violet-400">
+                          {formatMoney(BigInt(product.price || 0))} تومان
                         </td>
 
-                        <td className="px-4 py-3 text-center">
+                        <td className="px-5 py-3 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
                               type="button"
                               onClick={() => handleOpenEditProduct(product)}
-                              className={`${actionButtonClass} bg-blue-500/10 text-blue-600 hover:bg-blue-500/15 in-[.dark]:text-blue-400`}
-                              title="ویرایش"
+                              className="rounded-xl p-2.5 text-blue-500 hover:bg-blue-500/10 transition-colors"
+                              title="ویرایش محصول"
                             >
                               <FiEdit2 size={16} />
                             </button>
@@ -362,8 +374,8 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => setPendingDelete({ type: "product", id: product.id })}
-                              className={`${actionButtonClass} bg-red-500/10 text-red-600 hover:bg-red-500/15 in-[.dark]:text-red-400`}
-                              title="حذف"
+                              className="rounded-xl p-2.5 text-red-500 hover:bg-red-500/10 transition-colors"
+                              title="حذف محصول"
                             >
                               <FiTrash2 size={16} />
                             </button>
@@ -376,7 +388,7 @@ export default function AdminPage() {
                       <tr>
                         <td
                           colSpan={6}
-                          className={`px-4 py-12 text-center ${secondaryText}`}
+                          className={`px-4 py-12 text-center text-sm ${secondaryText}`}
                         >
                           محصولی برای نمایش وجود ندارد.
                         </td>
@@ -391,81 +403,85 @@ export default function AdminPage() {
 
         {/* بخش کاربران */}
         {activeTab === "users" && (
-          <section className={`${glassCard} min-w-0 p-4 sm:p-6`}>
+          <section className={`${glassCard} p-6`}>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/50 to-transparent"
+            />
+
             <div className="mb-6">
-              <p className="mb-1 text-xs font-semibold text-primary">
-                مدیریت حساب‌ها
+              <p className="mb-1 text-xs font-bold text-violet-600 in-[.dark]:text-violet-400">
+                مدیریت دسترسی‌ها
               </p>
-              <h2 className="text-xl font-black">
-                لیست کاربران ثبت‌نام‌شده
-              </h2>
+              <h2 className="text-xl font-black">لیست کاربران ثبت‌نام‌شده</h2>
             </div>
 
             {usersLoading ? (
-              <div className={`py-12 text-center text-sm ${secondaryText}`}>
-                در حال بارگذاری کاربران...
+              <div className="py-16 text-center">
+                <div className="animate-spin inline-block rounded-full h-8 w-8 border-2 border-violet-500 border-t-transparent mb-2" />
+                <p className={`text-sm ${secondaryText}`}>در حال بارگذاری کاربران...</p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/35 backdrop-blur-xl in-[.dark]:border-white/10 in-[.dark]:bg-neutral-950/20">
-                <table className="w-full min-w-[760px] border-collapse text-right">
+              <div className="overflow-x-auto rounded-2xl border border-violet-500/20 bg-white/20 backdrop-blur-md in-[.dark]:border-white/10 in-[.dark]:bg-black/20">
+                <table className="w-full min-w-[760px] text-right">
                   <thead>
-                    <tr className="border-b border-neutral-200/70 text-sm text-neutral-500 in-[.dark]:border-white/10 in-[.dark]:text-neutral-400">
-                      <th className="px-4 py-3.5">شناسه</th>
-                      <th className="px-4 py-3.5">نام کاربر</th>
-                      <th className="px-4 py-3.5">شماره تماس</th>
-                      <th className="px-4 py-3.5">تعداد آدرس‌ها</th>
-                      <th className="px-4 py-3.5">تعداد سفارشات</th>
-                      <th className="px-4 py-3.5 text-center">عملیات</th>
+                    <tr className="border-b border-violet-500/10 text-xs font-bold text-gray-500 in-[.dark]:text-gray-400">
+                      <th className="px-5 py-4">شناسه</th>
+                      <th className="px-5 py-4">نام کاربر</th>
+                      <th className="px-5 py-4">شماره موبایل</th>
+                      <th className="px-5 py-4">آدرس‌ها</th>
+                      <th className="px-5 py-4">سفارشات</th>
+                      <th className="px-5 py-4 text-center">عملیات</th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-neutral-200/60 text-sm in-[.dark]:divide-white/[0.07]">
+                  <tbody className="divide-y divide-violet-500/10 text-sm in-[.dark]:divide-white/5">
                     {usersData?.map((user) => (
                       <tr
                         key={user.id}
-                        className="transition hover:bg-white/45 in-[.dark]:hover:bg-white/[0.04]"
+                        className="transition hover:bg-violet-500/[0.04]"
                       >
-                        <td className="px-4 py-3 font-mono">
+                        <td className="px-5 py-3 font-mono">
                           {user.isAdmin ? (
-                            <span className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-bold text-white shadow-sm">
-                              ادمین کل (#{user.id})
+                            <span className="rounded-lg bg-violet-600/20 text-violet-500 border border-violet-500/30 px-2.5 py-1 text-xs font-bold">
+                              ادمین (#{user.id})
                             </span>
                           ) : (
                             `#${user.id}`
                           )}
                         </td>
 
-                        <td className="px-4 py-3 font-semibold">
-                          {user.name || "بدون نام"}
+                        <td className="px-5 py-3 font-semibold">
+                          {user.name || "کاربر ناشناس"}
                         </td>
-                        <td className="px-4 py-3 font-mono">{user.phone}</td>
-                        <td className="px-4 py-3">
+                        <td className="px-5 py-3 font-mono" dir="ltr">{user.phone}</td>
+                        <td className="px-5 py-3">
                           {user._count?.addresses || 0}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-5 py-3">
                           {user._count?.orders || 0}
                         </td>
 
-                        <td className="px-4 py-3 text-center">
+                        <td className="px-5 py-3 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
                               type="button"
                               disabled={user.isAdmin}
                               onClick={() => handleOpenEditUser(user)}
-                              className={`${actionButtonClass} bg-blue-500/10 text-blue-600 hover:bg-blue-500/15 in-[.dark]:text-blue-400`}
+                              className="rounded-xl p-2.5 text-blue-500 hover:bg-blue-500/10 transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
                               title="ویرایش کاربر"
                             >
                               <FiEdit2 size={16} />
                             </button>
 
                             <button
-                                type="button"
-                                disabled={user.isAdmin}
-                                onClick={() => setPendingDelete({ type: "user", id: user.id })}
-                                className={`${actionButtonClass} bg-red-500/10 text-red-600 hover:bg-red-500/15 in-[.dark]:text-red-400`}
-                                title="حذف کاربر"
-                              >
-                                <FiTrash2 size={16} />
+                              type="button"
+                              disabled={user.isAdmin}
+                              onClick={() => setPendingDelete({ type: "user", id: user.id })}
+                              className="rounded-xl p-2.5 text-red-500 hover:bg-red-500/10 transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+                              title="حذف کاربر"
+                            >
+                              <FiTrash2 size={16} />
                             </button>
                           </div>
                         </td>
@@ -476,9 +492,9 @@ export default function AdminPage() {
                       <tr>
                         <td
                           colSpan={6}
-                          className={`px-4 py-12 text-center ${secondaryText}`}
+                          className={`px-4 py-12 text-center text-sm ${secondaryText}`}
                         >
-                          کاربری برای نمایش وجود ندارد.
+                          کاربری یافت نشد.
                         </td>
                       </tr>
                     )}
@@ -492,144 +508,109 @@ export default function AdminPage() {
 
       {/* مودال محصول */}
       {isProductModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-neutral-950/40 p-4 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
           <div
-            className={`${glassCard} my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-7`}
+            className={`${glassCard} my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8`}
           >
             <div className="mb-6 flex items-center justify-between gap-4">
-              <div>
-                <p className="mb-1 text-xs font-semibold text-primary">
-                  مدیریت محصولات
-                </p>
-                <h3 className="text-xl font-black">
-                  {editingProduct ? "ویرایش محصول" : "افزودن محصول جدید"}
-                </h3>
-              </div>
+              <h3 className="text-xl font-black">
+                {editingProduct ? "ویرایش کالا" : "افزودن کالای جدید"}
+              </h3>
 
               <button
                 type="button"
                 onClick={closeProductModal}
-                className="rounded-xl border border-white/60 bg-white/50 p-2 text-neutral-500 transition hover:bg-white/80 hover:text-neutral-800 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08] in-[.dark]:hover:text-white"
+                className="rounded-xl p-2 text-gray-500 hover:bg-violet-500/10 hover:text-gray-900 in-[.dark]:hover:text-white transition-colors"
                 aria-label="بستن"
               >
-                <FiX size={22} />
+                <FiX size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSubmitProductForm} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                    نام محصول
-                  </label>
+                  <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>نام محصول</label>
                   <input
                     type="text"
                     value={productForm.name}
-                    onChange={(e) =>
-                      setProductForm({ ...productForm, name: e.target.value })
-                    }
+                    onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
                     required
                     className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                    دسته‌بندی
-                  </label>
+                  <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>دسته‌بندی</label>
                   <input
                     type="text"
                     value={productForm.category}
-                    onChange={(e) =>
-                      setProductForm({
-                        ...productForm,
-                        category: e.target.value,
-                      })
-                    }
+                    onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
                     required
                     className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                    برند
-                  </label>
+                  <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>برند</label>
                   <input
                     type="text"
                     value={productForm.brand}
-                    onChange={(e) =>
-                      setProductForm({ ...productForm, brand: e.target.value })
-                    }
+                    onChange={(e) => setProductForm({ ...productForm, brand: e.target.value })}
                     required
                     className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                    مدل
-                  </label>
+                  <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>مدل</label>
                   <input
                     type="text"
                     value={productForm.model}
-                    onChange={(e) =>
-                      setProductForm({ ...productForm, model: e.target.value })
-                    }
+                    onChange={(e) => setProductForm({ ...productForm, model: e.target.value })}
                     className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                    قیمت (تومان)
-                  </label>
+                  <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>قیمت (تومان)</label>
                   <input
                     type="number"
                     value={productForm.price}
-                    onChange={(e) =>
-                      setProductForm({ ...productForm, price: e.target.value })
-                    }
+                    onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
                     required
                     className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                    لینک تصویر
-                  </label>
+                  <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>مسیر عکس</label>
                   <input
                     type="text"
                     value={productForm.img}
-                    onChange={(e) =>
-                      setProductForm({ ...productForm, img: e.target.value })
-                    }
+                    onChange={(e) => setProductForm({ ...productForm, img: e.target.value })}
                     className={inputClass}
                     dir="ltr"
+                    placeholder="/images/products/..."
                   />
                 </div>
               </div>
 
               <div>
-                <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                  توضیحات مشخصات
-                </label>
+                <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>مشخصات فنی</label>
                 <textarea
                   rows={3}
                   value={productForm.info}
-                  onChange={(e) =>
-                    setProductForm({ ...productForm, info: e.target.value })
-                  }
+                  onChange={(e) => setProductForm({ ...productForm, info: e.target.value })}
                   className={`${inputClass} resize-y`}
                 />
               </div>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-neutral-200/70 pt-5 in-[.dark]:border-white/10 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-3 border-t border-violet-500/15 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeProductModal}
-                  className="rounded-xl border border-white/60 bg-white/50 px-5 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
+                  className="rounded-xl border border-violet-500/20 px-5 py-2.5 text-sm font-semibold hover:bg-violet-500/10 transition-colors"
                 >
                   انصراف
                 </button>
@@ -637,11 +618,9 @@ export default function AdminPage() {
                 <button
                   type="submit"
                   disabled={saveProductMutation.isPending}
-                  className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-violet-600 hover:bg-violet-700 px-6 py-2.5 text-sm font-bold text-white shadow-[0_0_15px_rgba(139,92,246,0.35)] transition-all disabled:opacity-50"
                 >
-                  {saveProductMutation.isPending
-                    ? "در حال ذخیره..."
-                    : "ذخیره محصول"}
+                  {saveProductMutation.isPending ? "در حال ذخیره..." : "ذخیره تغییرات"}
                 </button>
               </div>
             </form>
@@ -651,64 +630,47 @@ export default function AdminPage() {
 
       {/* مودال کاربر */}
       {isUserModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/40 p-4 backdrop-blur-md">
-          <div className={`${glassCard} w-full max-w-md p-5 sm:p-7`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className={`${glassCard} w-full max-w-md p-6 sm:p-8`}>
             <div className="mb-6 flex items-center justify-between gap-4">
-              <div>
-                <p className="mb-1 text-xs font-semibold text-primary">
-                  مدیریت حساب‌ها
-                </p>
-                <h3 className="text-xl font-black">
-                  ویرایش اطلاعات کاربر
-                </h3>
-              </div>
-
+              <h3 className="text-xl font-black">ویرایش مشخصات کاربر</h3>
               <button
                 type="button"
                 onClick={closeUserModal}
-                className="rounded-xl border border-white/60 bg-white/50 p-2 text-neutral-500 transition hover:bg-white/80 hover:text-neutral-800 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08] in-[.dark]:hover:text-white"
-                aria-label="بستن"
+                className="rounded-xl p-2 text-gray-500 hover:bg-violet-500/10 hover:text-gray-900 in-[.dark]:hover:text-white transition-colors"
               >
-                <FiX size={22} />
+                <FiX size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSubmitUserForm} className="space-y-4">
               <div>
-                <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                  نام و نام خانوادگی
-                </label>
+                <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>نام و نام خانوادگی</label>
                 <input
                   type="text"
                   value={userForm.name}
-                  onChange={(e) =>
-                    setUserForm({ ...userForm, name: e.target.value })
-                  }
+                  onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
                   className={inputClass}
                 />
               </div>
 
               <div>
-                <label className={`mb-2 block text-xs font-medium ${secondaryText}`}>
-                  شماره تماس
-                </label>
+                <label className={`mb-2 block text-xs font-semibold ${secondaryText}`}>شماره تماس</label>
                 <input
                   type="text"
                   value={userForm.phone}
-                  onChange={(e) =>
-                    setUserForm({ ...userForm, phone: e.target.value })
-                  }
+                  onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
                   required
                   className={inputClass}
                   dir="ltr"
                 />
               </div>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-neutral-200/70 pt-5 in-[.dark]:border-white/10 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-3 border-t border-violet-500/15 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeUserModal}
-                  className="rounded-xl border border-white/60 bg-white/50 px-5 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]"
+                  className="rounded-xl border border-violet-500/20 px-5 py-2.5 text-sm font-semibold hover:bg-violet-500/10 transition-colors"
                 >
                   انصراف
                 </button>
@@ -716,11 +678,9 @@ export default function AdminPage() {
                 <button
                   type="submit"
                   disabled={updateUserMutation.isPending}
-                  className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-violet-600 hover:bg-violet-700 px-6 py-2.5 text-sm font-bold text-white shadow-[0_0_15px_rgba(139,92,246,0.35)] transition-all disabled:opacity-50"
                 >
-                  {updateUserMutation.isPending
-                    ? "در حال بروزرسانی..."
-                    : "بروزرسانی کاربر"}
+                  {updateUserMutation.isPending ? "در حال ثبت..." : "ثبت ویرایش"}
                 </button>
               </div>
             </form>
@@ -728,20 +688,26 @@ export default function AdminPage() {
         </div>
       )}
 
+      {/* دیالوگ تأیید حذف */}
       {pendingDelete && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-neutral-950/45 p-4 backdrop-blur-sm" role="presentation">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
           <section
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="delete-dialog-title"
-            className={`${glassCard} w-full max-w-sm p-6`}
+            className={`${glassCard} w-full max-w-sm p-6 text-center`}
           >
-            <h2 id="delete-dialog-title" className="text-lg font-bold">تأیید حذف</h2>
-            <p className={`mt-2 text-sm leading-7 ${secondaryText}`}>
-              {pendingDelete.type === "product" ? "از حذف این محصول مطمئن هستید؟" : "از حذف این کاربر مطمئن هستید؟"}
+            <h2 className="text-lg font-black text-red-500 mb-2">تأیید عملیات حذف</h2>
+            <p className={`text-sm ${secondaryText} leading-relaxed`}>
+              {pendingDelete.type === "product"
+                ? "آیا از حذف کامل این محصول اطمینان دارید؟ این عمل غیرقابل بازگشت است."
+                : "آیا از حذف این کاربر و سوابق آن مطمئن هستید؟"}
             </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button type="button" onClick={() => setPendingDelete(null)} className="rounded-xl border border-white/60 bg-white/50 px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-white/80 in-[.dark]:border-white/10 in-[.dark]:bg-white/[0.04] in-[.dark]:text-neutral-300 in-[.dark]:hover:bg-white/[0.08]">
+            <div className="mt-6 flex justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setPendingDelete(null)}
+                className="rounded-xl border border-violet-500/20 px-4 py-2 text-sm font-semibold hover:bg-violet-500/10 transition-colors"
+              >
                 انصراف
               </button>
               <button
@@ -751,9 +717,9 @@ export default function AdminPage() {
                   else deleteUserMutation.mutate(pendingDelete.id);
                   setPendingDelete(null);
                 }}
-                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+                className="rounded-xl bg-red-600 hover:bg-red-700 px-5 py-2 text-sm font-bold text-white shadow-md transition-all"
               >
-                حذف
+                بله، حذف کن
               </button>
             </div>
           </section>
